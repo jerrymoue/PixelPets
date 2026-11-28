@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>美术风格选型 · 四套高保真示例</title>
+<style>
+:root{
+  --ui-ink:#14181C; --ui-muted:#6E767C; --ui-line:#DCDFDA;
+  --ui-font:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#EDEFEC;color:var(--ui-ink);font-family:var(--ui-font);font-size:14px;line-height:1.6}
+/* ---------- toolbar ---------- */
+.top{position:sticky;top:0;z-index:10;background:rgba(237,239,236,.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--ui-line);padding:16px 32px}
+.top .ttl{font-size:15px;font-weight:700;letter-spacing:-.01em}
+.top .sub{font-size:12px;color:var(--ui-muted);margin-top:2px}
+.tabsbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.tabsbar button{font:inherit;font-size:12.5px;padding:6px 14px;border-radius:999px;border:1px solid #CFD4CE;background:#fff;color:#3C444B;cursor:pointer;transition:.12s}
+.tabsbar button:hover{border-color:#9AA39C}
+.tabsbar button.on{background:#14181C;border-color:#14181C;color:#fff}
+/* ---------- sections ---------- */
+main{padding:32px 32px 72px;max-width:1180px;margin:0 auto}
+.style{padding:26px 0 40px;border-bottom:1px solid var(--ui-line)}
+.style:last-of-type{border-bottom:0}
+.sh{display:flex;align-items:flex-start;gap:14px;margin-bottom:22px;flex-wrap:wrap}
+.badge{width:36px;height:36px;border-radius:10px;background:#14181C;color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px;flex:none}
+.sh h2{margin:0;font-size:17px;line-height:1.4;letter-spacing:-.01em}
+.sh p{margin:2px 0 0;font-size:13px;color:var(--ui-muted);max-width:620px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto;padding-top:4px}
+.tags span{font-size:11.5px;padding:4px 10px;border-radius:999px;border:1px solid #CFD4CE;background:#F7F8F6;color:#5B636A}
+/* ---------- phones ---------- */
+.phones{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.ph{width:300px;height:566px;border-radius:var(--r);background:var(--bg);border:1px solid var(--line);box-shadow:var(--shadow);padding:16px;display:flex;flex-direction:column;gap:12px;overflow:hidden;color:var(--ink);font-family:var(--font);font-size:13px;flex:none;transition:transform .18s}
+.ph:hover{transform:translateY(-3px)}
+.bar{display:flex;justify-content:space-between;font-size:11px;color:var(--ink2);flex:none}
+.sig{display:flex;gap:2px;align-items:flex-end}
+.sig i{width:4px;height:8px;background:currentColor;border-radius:1px;display:block;opacity:.85}
+.sig i:nth-child(1){height:4px}.sig i:nth-child(2){height:6px}
+.head{display:flex;align-items:center;gap:9px;flex:none}
+.ava{width:34px;height:34px;border-radius:50%;background:var(--surface2);border:1px solid var(--line);flex:none}
+.who{display:flex;flex-direction:column;line-height:1.3;margin-right:auto}
+.who b{font-size:13px}
+.who span{font-size:11px;color:var(--ink2)}
+.coin{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);flex:none}
+.coin i{width:9px;height:9px;border-radius:50%;background:var(--accent);display:block}
+.title{font-size:16px;font-weight:700;margin:0;margin-right:auto}
+/* stage */
+.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:0}
+.petwrap{width:164px;height:164px;display:grid;place-items:center;overflow:hidden}
+.petwrap svg{width:100%;height:100%;display:block}
+.petwrap img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.14);image-rendering:pixelated}
+.pname{font-size:14px;font-weight:700}
+.pname em{font-style:normal;font-size:11px;color:var(--ink2);font-weight:500;margin-left:4px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.chips span{font-size:11px;padding:3px 9px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.pmeta{display:flex;gap:6px;justify-content:center;flex:none}
+.pill{font-size:10.5px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--ink2);background:var(--surface)}
+/* goal */
+.goal{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);padding:10px 12px;flex:none}
+.goal-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:7px}
+.goal-h b{font-size:12px}
+.goal-h span{font-size:11px;color:var(--ink2)}
+.track{height:6px;border-radius:999px;background:var(--surface2);overflow:hidden}
+.track i{display:block;height:100%;background:var(--accent);border-radius:999px}
+/* cta */
+.cta{height:46px;width:100%;border:0;border-radius:999px;background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:700;font-size:14px;cursor:pointer;flex:none}
+.cta.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btns{display:flex;gap:8px;flex:none}
+/* tabs */
+.tabs{display:flex;justify-content:space-between;font-size:11px;color:var(--ink2);flex:none;padding-top:2px}
+.tabs .on{color:var(--accent);font-weight:700}
+/* stats */
+.stats{display:flex;flex-direction:column;gap:9px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);padding:12px;flex:none}
+.st{display:grid;grid-template-columns:38px 1fr 26px;align-items:center;gap:8px;font-size:11px;color:var(--ink2)}
+.st em{font-style:normal}
+.st b{text-align:right;color:var(--ink);font-weight:600;font-size:11px}
+.skill{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);padding:10px 12px;display:flex;flex-direction:column;gap:1px;flex:none}
+.skill b{font-size:12px}
+.skill span{font-size:11px;color:var(--ink2)}
+/* shop */
+.cats{display:flex;gap:6px;font-size:11.5px;color:var(--ink2);flex:none;flex-wrap:wrap}
+.cats span{padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface)}
+.cats span.on{background:var(--accent);color:var(--accent-ink);border-color:transparent;font-weight:700}
+.goods{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:9px;flex:1;align-content:stretch;min-height:0}
+.good{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);padding:12px 10px;display:flex;flex-direction:column;gap:5px;align-items:center;justify-content:center;text-align:center}
+.good .th{width:46px;height:46px;border-radius:12px;background:var(--surface2);display:grid;place-items:center}
+.th::after{content:"";display:block;background:var(--accent)}
+.th.t1::after{width:22px;height:22px;border-radius:50%}
+.th.t2::after{width:26px;height:14px;border-radius:999px;background:var(--accent2)}
+.th.t3::after{width:17px;height:17px;border-radius:3px;transform:rotate(45deg)}
+.th.t4::after{width:18px;height:24px;border-radius:50%/60% 60% 40% 40%}
+.good b{font-size:12px;font-weight:600}
+.good span{font-size:11px;color:var(--ink2)}
+.tip{font-size:11px;color:var(--ink2);text-align:center;padding:9px;border-radius:var(--r-sm);background:var(--surface);border:1px dashed var(--line);flex:none}
+/* ---------- A 清新扁平 ---------- */
+.s-a{--bg:#fff;--surface:#F7FBF8;--surface2:#EFF8F3;--ink:#15332A;--ink2:#6C8A7E;--line:#E4EFE9;--accent:#2FAE6B;--accent2:#7FE0AE;--accent-ink:#fff;--r:26px;--r-sm:14px;--shadow:0 18px 40px rgba(24,80,56,.10);--font:var(--ui-font)}
+.s-a .ph{background:radial-gradient(120% 60% at 50% 0%,#F0FAF4 0%,#fff 55%)}
+.s-a .cta{box-shadow:0 8px 20px rgba(47,174,107,.24)}
+.s-a .ava{background:linear-gradient(135deg,#CDEBDD,#EFF8F3)}
+.s-a .track i{background:linear-gradient(90deg,#7FE0AE,#2FAE6B)}
+.s-a .tip{background:#F0FAF4;border-color:#CFE9DC}
+/* ---------- B 霓虹赛博 ---------- */
+.s-b{--bg:#0A0F1A;--surface:rgba(255,255,255,.05);--surface2:rgba(120,200,255,.09);--ink:#E8EFF8;--ink2:#7E8EA8;--line:rgba(120,150,190,.22);--accent:#B6FF3C;--accent2:#48E0FF;--accent-ink:#08110A;--r:22px;--r-sm:12px;--shadow:0 0 0 1px rgba(72,224,255,.18),0 22px 50px rgba(0,0,0,.55);--font:var(--ui-font)}
+.s-b .ph{background:radial-gradient(120% 70% at 50% 0%,#17253F 0%,#0A0F1A 62%)}
+.s-b .cta{box-shadow:0 0 24px rgba(182,255,60,.32)}
+.s-b .ava{background:#1E2A3D;box-shadow:0 0 0 1px #48E0FF inset}
+.s-b .track{background:rgba(255,255,255,.10)}
+.s-b .track i{background:linear-gradient(90deg,#48E0FF,#B6FF3C)}
+.s-b .tabs .on{color:#48E0FF}
+.s-b .good .th{background:rgba(72,224,255,.10)}
+.s-b .tip{background:rgba(182,255,60,.07);border-color:rgba(182,255,60,.28);color:#B6FF3C}
+/* ---------- C 像素复古 ---------- */
+.s-c{--bg:#FFF3DC;--surface:#FFFAEF;--surface2:#FFE9C7;--ink:#2B1E16;--ink2:#8A7259;--line:#2B1E16;--accent:#E2572B;--accent2:#F0A94B;--accent-ink:#FFF3DC;--r:10px;--r-sm:4px;--shadow:7px 7px 0 rgba(43,30,22,.85);--font:ui-monospace,"Courier New",Consolas,monospace}
+.s-c .ph{border-width:2px}
+.s-c .ph,.s-c .good,.s-c .stats,.s-c .skill,.s-c .goal{border-width:2px}
+.s-c .coin{border-radius:3px;border-width:2px}
+.s-c .cta{border-radius:4px;border:2px solid var(--line);box-shadow:3px 3px 0 var(--line);font-family:var(--font);letter-spacing:.06em}
+.s-c .cta.ghost{box-shadow:3px 3px 0 rgba(43,30,22,.35)}
+.s-c .tabs{border-top:1px dashed rgba(43,30,22,.35);padding-top:10px}
+.s-c .tabs .on{color:var(--accent)}
+.s-c .track{border-radius:0;border:1px solid var(--line);height:9px}
+.s-c .track i{border-radius:0;background:repeating-linear-gradient(90deg,var(--accent) 0 4px,transparent 4px 7px)}
+.s-c .tip{border-style:dashed;border-width:2px;background:#FFF3DC}
+.s-c .good .th{border-radius:2px}
+.s-c .good .th::after{border-radius:0}
+.s-c .pill{border-radius:3px;border-width:1px}
+.s-c .pname,.s-c .title{letter-spacing:.04em}
+/* ---------- D 糖果玻璃 ---------- */
+.s-d{--bg:linear-gradient(165deg,#FFE9F3 0%,#F2ECFF 50%,#E6F1FF 100%);--surface:rgba(255,255,255,.72);--surface2:rgba(255,255,255,.48);--ink:#3D2A3F;--ink2:#9B87A4;--line:rgba(255,255,255,.9);--accent:#FF7BA9;--accent2:#9AA8FF;--accent-ink:#fff;--r:34px;--r-sm:20px;--shadow:0 22px 44px rgba(178,140,200,.30);--font:var(--ui-font)}
+.s-d .ph{border-color:rgba(255,255,255,.85)}
+.s-d .coin,.s-d .goal,.s-d .stats,.s-d .skill,.s-d .good,.s-d .tip,.s-d .clouds{backdrop-filter:blur(10px)}
+.s-d .cta{background:linear-gradient(135deg,#FF8FB6,#9AA8FF);box-shadow:0 10px 24px rgba(255,123,169,.35)}
+.s-d .cta.ghost{background:rgba(255,255,255,.6);border-color:#fff;color:#7A5E80}
+.s-d .ava{background:linear-gradient(135deg,#FFB6D0,#B8C4FF);border-color:#fff}
+.s-d .track{background:rgba(255,255,255,.7)}
+.s-d .track i{background:linear-gradient(90deg,#FF7BA9,#9AA8FF)}
+.s-d .tabs .on{color:#C4386B}
+.s-d .cats span.on{background:linear-gradient(135deg,#FF8FB6,#9AA8FF);color:#fff}
+.s-d .coin i{background:linear-gradient(135deg,#FFB6D0,#FF7BA9)}
+.s-d .tip{background:rgba(255,255,255,.66);border-color:#fff;color:#8C6E92}
+@media (max-width:1000px){main{padding:24px 20px 56px}.top{padding:14px 20px}}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="ttl">美术风格选型 · 四套高保真示例</div>
+  <div class="sub">同一套信息结构与交互，只换美术语言。切换标签或直接下拉对比，选定后回复字母。</div>
+  <div class="tabsbar" id="tabs">
+    <button data-view="all" class="on">全部对比</button>
+    <button data-view="a">A 清新扁平</button>
+    <button data-view="b">B 霓虹赛博</button>
+    <button data-view="c">C 像素复古</button>
+    <button data-view="d">D 糖果玻璃</button>
+  </div>
+</div>
+
+<main id="stage"></main>
+
+<script>
+(function(){
+  var PET_A =
+    '<svg viewBox="0 0 100 100" aria-hidden="true">' +
+      '<ellipse cx="50" cy="87" rx="24" ry="5" fill="#34C77B" opacity=".16"/>' +
+      '<path d="M34 34 L29 16 L45 26 Z" fill="#7FE0AE"/><path d="M66 34 L71 16 L55 26 Z" fill="#7FE0AE"/>' +
+      '<path d="M50 21c17.5 0 28.5 12.5 28.5 28.5S67.5 80 50 80 21.5 67.5 21.5 49.5 32.5 21 50 21z" fill="#8FE5B8"/>' +
+      '<path d="M50 21c-9 0-16 4-20 10 5-3 12-5 20-5s15 2 20 5c-4-6-11-10-20-10z" fill="#7FE0AE"/>' +
+      '<circle cx="41" cy="48" r="3.8" fill="#1F3D2E"/><circle cx="59" cy="48" r="3.8" fill="#1F3D2E"/>' +
+      '<circle cx="42.2" cy="46.6" r="1.2" fill="#fff"/><circle cx="60.2" cy="46.6" r="1.2" fill="#fff"/>' +
+      '<circle cx="33" cy="57" r="4.2" fill="#34C77B" opacity=".3"/><circle cx="67" cy="57" r="4.2" fill="#34C77B" opacity=".3"/>' +
+      '<path d="M45 59q5 5 10 0" stroke="#1F3D2E" stroke-width="2.6" fill="none" stroke-linecap="round"/>' +
+    '</svg>';
+
+  var PET_B =
+    '<svg viewBox="0 0 100 100" aria-hidden="true">' +
+      '<defs><radialGradient id="bg1" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#48E0FF" stop-opacity=".22"/><stop offset="1" stop-color="#48E0FF" stop-opacity="0"/></radialGradient></defs>' +
+      '<circle cx="50" cy="50" r="42" fill="url(#bg1)"/>' +
+      '<path d="M50 8v9M50 83v9M8 50h9M83 50h9" stroke="#48E0FF" stroke-width="1.5" opacity=".55"/>' +
+      '<circle cx="50" cy="50" r="33" fill="none" stroke="#B6FF3C" stroke-width="1.4" opacity=".5"/>' +
+      '<circle cx="50" cy="50" r="33" fill="none" stroke="#48E0FF" stroke-width="1.4" stroke-dasharray="3 9" opacity=".7"/>' +
+      '<path d="M50 25l21 12v26L50 75 29 63V37z" fill="rgba(72,224,255,.10)" stroke="#48E0FF" stroke-width="1.8"/>' +
+      '<rect x="41" y="42" width="6" height="9" rx="1" fill="#B6FF3C"/>' +
+      '<rect x="54" y="42" width="6" height="9" rx="1" fill="#B6FF3C"/>' +
+      '<path d="M43 60h15" stroke="#48E0FF" stroke-width="2" stroke-linecap="round"/>' +
+      '<circle cx="33" cy="55" r="2" fill="#B6FF3C" opacity=".8"/><circle cx="67" cy="55" r="2" fill="#B6FF3C" opacity=".8"/>' +
+    '</svg>';
+
+  var PET_C =
+    '<img src="assets/pets/labrador_stardew.jpg" alt="拉布拉多像素形象" />';
+
+  var PET_D =
+    '<svg viewBox="0 0 100 100" aria-hidden="true">' +
+      '<defs><radialGradient id="dg1" cx="35%" cy="26%" r="80%"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".42" stop-color="#FFB6D0"/><stop offset="1" stop-color="#FF7BA9"/></radialGradient>' +
+      '<linearGradient id="dg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFD9E6"/><stop offset="1" stop-color="#C9D2FF"/></linearGradient></defs>' +
+      '<ellipse cx="50" cy="88" rx="25" ry="4.5" fill="#FF7BA9" opacity=".22"/>' +
+      '<circle cx="50" cy="47" r="31" fill="url(#dg1)"/>' +
+      '<ellipse cx="38" cy="34" rx="10" ry="6" fill="#fff" opacity=".6"/>' +
+      '<ellipse cx="50" cy="47" rx="20" ry="16" fill="url(#dg2)" opacity=".35"/>' +
+      '<circle cx="42" cy="48" r="3.4" fill="#4A2C3D"/><circle cx="59" cy="48" r="3.4" fill="#4A2C3D"/>' +
+      '<circle cx="43" cy="46.6" r="1.1" fill="#fff"/><circle cx="60" cy="46.6" r="1.1" fill="#fff"/>' +
+      '<ellipse cx="33" cy="57" rx="4" ry="3" fill="#FF7BA9" opacity=".35"/><ellipse cx="67" cy="57" rx="4" ry="3" fill="#FF7BA9" opacity=".35"/>' +
+      '<path d="M45 61q5 4.5 10 0" stroke="#4A2C3D" stroke-width="2.4" fill="none" stroke-linecap="round"/>' +
+      '<circle cx="28" cy="26" r="2.4" fill="#fff" opacity=".75"/><circle cx="73" cy="33" r="1.8" fill="#fff" opacity=".6"/>' +
+    '</svg>';
+
+  var STYLES = [
+    { key:'a', letter:'A', name:'清新扁平插画', pet:PET_A,
+      desc:'浅色底 + 圆角卡片 + 低饱和薄荷绿。信息最易读，新手零门槛，美术与实现成本最低。',
+      tags:['大众友好','低成本','高扩展'] },
+    { key:'b', letter:'B', name:'霓虹赛博暗黑', pet:PET_B,
+      desc:'深空底 + 荧光绿与青色光效。数据与装备展示冲击力强，年轻男性向辨识度高。',
+      tags:['科技感','强辨识','夜跑场景'] },
+    { key:'c', letter:'C', name:'像素复古游戏机', pet:PET_C,
+      desc:'暖米底 + 2px 描边 + 硬投影 + 等宽字。宠物按真实品种做像素还原（示例为拉布拉多），与图鉴、稀有度天然契合。',
+      tags:['游戏感','收集向','怀旧'] },
+    { key:'d', letter:'D', name:'糖果玻璃拟物', pet:PET_D,
+      desc:'渐变糖色 + 毛玻璃卡片 + 大圆角。养成氛围与情感黏性最强，付费道具溢价感最高。',
+      tags:['软糯','高溢价','养成向'] }
+  ];
+
+  function goalBar(){ return '<div class="goal"><div class="goal-h"><b>今日目标</b><span>3.2 / 5.0 km</span></div><div class="track"><i style="width:64%"></i></div></div>'; }
+
+  function screenHome(pet){
+    return '<div class="ph">' +
+      '<div class="bar"><span>9:41</span><span class="sig"><i></i><i></i><i></i></span></div>' +
+      '<div class="head"><div class="ava"></div><div class="who"><b>阿岚</b><span>连续 12 天</span></div><div class="coin"><i></i>1,240</div></div>' +
+      '<div class="stage"><div class="petwrap">' + pet + '</div>' +
+        '<div class="pname">小豆<em>Lv.7</em></div>' +
+        '<div class="chips"><span>心情 72</span><span>饱食 45</span><span>体力 88</span></div></div>' +
+      goalBar() +
+      '<button class="cta">开始跑步</button>' +
+      '<div class="tabs"><span class="on">跑步</span><span>宠物</span><span>商店</span><span>数据</span><span>我的</span></div>' +
+    '</div>';
+  }
+
+  function screenPet(pet){
+    return '<div class="ph">' +
+      '<div class="bar"><span>9:41</span><span class="sig"><i></i><i></i><i></i></span></div>' +
+      '<div class="head"><h3 class="title">小豆</h3><div class="coin"><i></i>1,240</div></div>' +
+      '<div class="stage"><div class="petwrap">' + pet + '</div>' +
+        '<div class="pmeta"><span class="pill">成长阶段</span><span class="pill">Lv.7 · 1280 / 2400</span></div></div>' +
+      '<div class="stats">' +
+        '<div class="st"><em>饱食</em><div class="track"><i style="width:45%"></i></div><b>45</b></div>' +
+        '<div class="st"><em>心情</em><div class="track"><i style="width:72%"></i></div><b>72</b></div>' +
+        '<div class="st"><em>体力</em><div class="track"><i style="width:88%"></i></div><b>88</b></div>' +
+        '<div class="st"><em>亲密</em><div class="track"><i style="width:64%"></i></div><b>64</b></div>' +
+      '</div>' +
+      '<div class="skill"><b>技能 · 疾风步伐 Lv.2</b><span>跑步代币加成 +8%</span></div>' +
+      '<div class="btns"><button class="cta">喂养</button><button class="cta ghost">训练</button></div>' +
+    '</div>';
+  }
+
+  function screenShop(){
+    return '<div class="ph">' +
+      '<div class="bar"><span>9:41</span><span class="sig"><i></i><i></i><i></i></span></div>' +
+      '<div class="head"><h3 class="title">商店</h3><div class="coin"><i></i>1,240</div></div>' +
+      '<div class="cats"><span class="on">食物</span><span>玩具</span><span>装饰</span><span>图鉴</span></div>' +
+      '<div class="goods">' +
+        '<div class="good"><div class="th t1"></div><b>能量胡萝卜</b><span>40 代币</span></div>' +
+        '<div class="good"><div class="th t2"></div><b>心情球</b><span>60 代币</span></div>' +
+        '<div class="good"><div class="th t4"></div><b>体力药水</b><span>90 代币</span></div>' +
+        '<div class="good"><div class="th t2"></div><b>训练哑铃</b><span>160 代币</span></div>' +
+        '<div class="good"><div class="th t3"></div><b>星尘项圈</b><span>480 代币</span></div>' +
+        '<div class="good"><div class="th t4"></div><b>未知蛋</b><span>1,200 代币</span></div>' +
+      '</div>' +
+      '<div class="tip">今日特惠 · 体力药水 8 折</div>' +
+    '</div>';
+  }
+
+  var stage = document.getElementById('stage');
+  stage.innerHTML = STYLES.map(function(s){
+    return '<section class="style s-' + s.key + '" data-key="' + s.key + '">' +
+      '<div class="sh"><div class="badge">' + s.letter + '</div>' +
+        '<div><h2>' + s.name + '</h2><p>' + s.desc + '</p></div>' +
+        '<div class="tags">' + s.tags.map(function(t){ return '<span>' + t + '</span>'; }).join('') + '</div>' +
+      '</div>' +
+      '<div class="phones">' + screenHome(s.pet) + screenPet(s.pet) + screenShop() + '</div>' +
+    '</section>';
+  }).join('');
+
+  document.getElementById('tabs').addEventListener('click', function(e){
+    var btn = e.target.closest('button');
+    if(!btn) return;
+    var view = btn.getAttribute('data-view');
+    var all = this.querySelectorAll('button');
+    for(var i=0;i<all.length;i++){ all[i].classList.toggle('on', all[i] === btn); }
+    var secs = stage.querySelectorAll('.style');
+    for(var j=0;j<secs.length;j++){
+      secs[j].style.display = (view === 'all' || secs[j].getAttribute('data-key') === view) ? '' : 'none';
+    }
+    if(view !== 'all'){ window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  });
+})();
+</script>
+</body>
+</html>

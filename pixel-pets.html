@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>像素图鉴 · 真实品种电子形象</title>
+<style>
+:root{
+  --ink:#14181C; --ink2:#5F676D; --muted:#8B9298; --line:#E2E5DF;
+  --bg:#F2F4F0; --surface:#FFFFFF; --soft:#F6F3EA;
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.6}
+.wrap{max-width:1080px;margin:0 auto;padding:40px 28px 72px}
+.hd{border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:24px}
+.kicker{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:#2B7A63;font-weight:700;margin-bottom:8px}
+h1{font-size:24px;line-height:1.35;margin:0 0 8px;letter-spacing:-.01em}
+.lede{color:var(--ink2);font-size:13.5px;max-width:700px;margin:0}
+.spec{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:14px;font-size:12px;color:var(--muted)}
+.spec b{color:var(--ink2);font-weight:600}
+.filterbar{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;margin:22px 0 18px}
+.filter{display:flex;gap:8px;flex-wrap:wrap}
+.filter button{font:inherit;font-size:12.5px;padding:6px 16px;border-radius:999px;border:1px solid #CFD4CE;background:#fff;color:#3C444B;cursor:pointer}
+.filter button.on{background:#14181C;border-color:#14181C;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(228px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;transition:border-color .15s,transform .15s}
+.card:hover{border-color:#B9C0B8;transform:translateY(-2px)}
+.stage{height:196px;position:relative;overflow:hidden;background:var(--soft);border-bottom:1px solid var(--line)}
+.stage img{position:absolute;width:122%;height:122%;left:-11%;top:-11%;object-fit:cover;image-rendering:pixelated}
+.body{padding:12px 14px 14px}
+.row{display:flex;align-items:baseline;gap:8px;margin-bottom:4px}
+.row h3{margin:0;font-size:14.5px;font-weight:700;letter-spacing:-.01em}
+.species{font-size:10.5px;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+.rar{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;margin-left:auto;white-space:nowrap}
+.r-common{background:#EEF0ED;color:#5A625F}
+.r-rare{background:#E7F0FB;color:#2F6BA8}
+.r-epic{background:#F0E9FB;color:#6B45B4}
+.traits{font-size:11.5px;color:var(--ink2);margin:0 0 3px;line-height:1.5}
+.unlock{font-size:11px;color:var(--muted);margin:0}
+.note{margin-top:32px;padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font-size:12.5px;color:var(--ink2);line-height:1.75}
+.note b{color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.tag{font-size:11px;padding:3px 10px;border-radius:999px;background:var(--soft);border:1px solid var(--line);color:var(--ink2)}
+@media (max-width:640px){.wrap{padding:28px 16px 56px}h1{font-size:20px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hd">
+    <div class="kicker">Pixel Pet Codex</div>
+    <h1>像素图鉴 · 真实品种的电子形象</h1>
+    <p class="lede">每只宠物对应一个真实存在的品种，像素形象按该品种的真实识别特征绘制——耳型、脸型、毛色分布与眼色。除了犬与猫，还包括兔、仓鼠、刺猬、龙猫、鸟、鸭等小型萌宠。统一采用星露谷式硬边像素：深棕描边包住整体剪影，每个色块只用三档明暗，四分之三侧身站姿，因此角色有体积、有站相，而不是一张正面卡通图。</p>
+    <div class="spec">
+      <span>风格：<b>星露谷式像素</b></span>
+      <span>明暗：<b>亮部 / 中间调 / 暗部</b></span>
+      <span>轮廓：<b>深棕描边</b></span>
+      <span>站姿：<b>四分之三侧身</b></span>
+    </div>
+  </header>
+
+  <div class="filterbar">
+    <div class="filter" id="filter">
+      <button data-f="all" class="on">全部 15</button>
+      <button data-f="dog">犬 5</button>
+      <button data-f="cat">猫 4</button>
+      <button data-f="other">其他萌宠 6</button>
+    </div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="note">
+    <b>品种与玩法如何挂钩。</b>普通品种（田园橘猫 / 拉布拉多 / 金毛 / 仓鼠 / 柯尔鸭）作为初始与常规孵化产出；稀有品种（柴犬 / 柯基 / 哈士奇 / 加菲猫 / 英短 / 垂耳兔 / 刺猬 / 龙猫 / 玄凤）需要宠物蛋与行为条件解锁；史诗品种（布偶猫）只在连续养成与活动期出现。蛋池按品类分池（犬池 / 猫池 / 小型宠物池），小型萌宠培养成本更低，承担新手过渡与"轻量陪伴"的角色。同一只宠物会随等级换姿态与装饰，但<strong>品种形象不改变</strong>——收集的是品种，培养的是个体。
+    <div class="legend">
+      <span class="tag">体型：常规 / 大型 / 矮脚长身</span>
+      <span class="tag">耳型：垂耳 / 立耳 / 猫耳</span>
+      <span class="tag">特征：面罩 / 虎斑 / 白斑 / 重点色</span>
+      <span class="tag">眼色：棕 / 蓝 / 铜 / 绿</span>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var BREEDS = [
+    { name:'中华田园猫（橘）', species:'猫', key:'cat', file:'tabby_stardew.jpg', rarity:'普通', cls:'r-common',
+      traits:'橘色虎斑，额头 M 纹，绿眼，身形轻盈', unlock:'新手初始宠物' },
+    { name:'拉布拉多', species:'犬', key:'dog', file:'labrador_stardew.jpg', rarity:'普通', cls:'r-common',
+      traits:'垂耳，浅奶油色被毛，方形宽吻，棕眼', unlock:'新手初始 / 常规孵化' },
+    { name:'金毛寻回犬', species:'犬', key:'dog', file:'golden_retriever_stardew.jpg', rarity:'普通', cls:'r-common',
+      traits:'金色波浪长毛，羽状尾，体型偏大', unlock:'常规孵化' },
+    { name:'柴犬', species:'犬', key:'dog', file:'shiba_stardew.jpg', rarity:'稀有', cls:'r-rare',
+      traits:'立耳，赤色被毛，脸颊与胸腹奶油白，卷尾', unlock:'稀有蛋 / 连续 7 天' },
+    { name:'柯基', species:'犬', key:'dog', file:'corgi_stardew.jpg', rarity:'稀有', cls:'r-rare',
+      traits:'大立耳，矮脚长身，橙色被毛，面部白纹', unlock:'稀有蛋' },
+    { name:'哈士奇', species:'犬', key:'dog', file:'husky_stardew.jpg', rarity:'稀有', cls:'r-rare',
+      traits:'立耳，灰白双色，白色面罩，蓝眼', unlock:'稀有蛋 / 冬季活动' },
+    { name:'加菲猫（异国短毛）', species:'猫', key:'cat', file:'garfield_stardew.jpg', rarity:'稀有', cls:'r-rare',
+      traits:'小尖耳，扁平脸，橘色虎斑，圆润脸颊', unlock:'稀有蛋 / 活动' },
+    { name:'英短蓝猫', species:'猫', key:'cat', file:'british_shorthair_stardew.jpg', rarity:'稀有', cls:'r-rare',
+      traits:'圆脸小耳，蓝灰短毛，铜色圆眼，厚实', unlock:'稀有蛋' },
+    { name:'布偶猫', species:'猫', key:'cat', file:'ragdoll_stardew.jpg', rarity:'史诗', cls:'r-epic',
+      traits:'重点色面罩，奶白长毛，蓝色眼睛', unlock:'史诗蛋 / 连续 30 天' },
+    { name:'荷兰垂耳兔', species:'兔', key:'other', file:'rabbit_lop_stardew.jpg', rarity:'稀有', cls:'r-rare',
+      traits:'垂耳贴颊，圆脸短毛，后腿有力', unlock:'稀有蛋 / 周末任务' },
+    { name:'金丝熊仓鼠', species:'仓鼠', key:'other', file:'hamster_stardew.jpg', rarity:'普通', cls:'r-common',
+      traits:'圆滚体型，颊囊鼓鼓，短尾小爪', unlock:'常规孵化 / 新手礼' },
+    { name:'四趾刺猬', species:'刺猬', key:'other', file:'hedgehog_stardew.jpg', rarity:'稀有', cls:'r-rare',
+      traits:'背覆棘刺，尖吻小耳，夜行习性', unlock:'稀有蛋 / 夜间跑步' },
+    { name:'龙猫', species:'毛丝鼠', key:'other', file:'chinchilla_stardew.jpg', rarity:'稀有', cls:'r-rare',
+      traits:'绒毛极密，大耳蓬尾，怕热喜凉', unlock:'稀有蛋 / 冬季活动' },
+    { name:'玄凤鹦鹉', species:'鸟', key:'other', file:'cockatiel_stardew.jpg', rarity:'稀有', cls:'r-rare',
+      traits:'黄色羽冠，橙颊斑，会吹口哨', unlock:'活动限定 / 图鉴集齐奖励' },
+    { name:'柯尔鸭', species:'鸭', key:'other', file:'callduck_stardew.jpg', rarity:'普通', cls:'r-common',
+      traits:'短喙圆身，白羽橙脚，性格黏人', unlock:'常规孵化' }
+  ];
+
+  var grid = document.getElementById('grid');
+  var cur = 'all';
+
+  grid.innerHTML = BREEDS.map(function(b){
+    return '<article class="card" data-key="' + b.key + '">' +
+      '<div class="stage"><img src="assets/pets/' + b.file + '" alt="' + b.name + '像素形象" loading="lazy" /></div>' +
+      '<div class="body">' +
+        '<div class="row"><h3>' + b.name + '</h3><span class="species">' + b.species + '</span>' +
+          '<span class="rar ' + b.cls + '">' + b.rarity + '</span></div>' +
+        '<p class="traits">' + b.traits + '</p>' +
+        '<p class="unlock">解锁：' + b.unlock + '</p>' +
+      '</div></article>';
+  }).join('');
+
+  document.getElementById('filter').addEventListener('click', function(e){
+    var btn = e.target.closest('button');
+    if(!btn) return;
+    cur = btn.getAttribute('data-f');
+    var all = this.querySelectorAll('button');
+    for(var i = 0; i < all.length; i++){ all[i].classList.toggle('on', all[i] === btn); }
+    var cards = grid.querySelectorAll('.card');
+    for(var j = 0; j < cards.length; j++){
+      cards[j].style.display = (cur === 'all' || cards[j].getAttribute('data-key') === cur) ? '' : 'none';
+    }
+  });
+})();
+</script>
+</body>
+</html>

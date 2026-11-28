@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>跑步赚代币 + 电子宠物养成 App · 产品架构方案</title>
+<style>
+:root{
+  --ink:#14181C; --ink-2:#3C444B; --muted:#71797F; --line:#E5E7E3;
+  --bg:#FBFBF9; --surface:#FFFFFF; --soft:#F4F5F1; --accent:#1F7A63; --accent-soft:#EAF4F0;
+  --warn:#A8621B; --warn-soft:#FBF2E6;
+  --radius:10px; --radius-lg:14px;
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.75;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+.wrap{max-width:1160px;margin:0 auto;padding:0 28px 96px;display:grid;grid-template-columns:212px 1fr;gap:56px}
+/* ---------- cover ---------- */
+.cover{grid-column:1/-1;padding:72px 0 44px;border-bottom:1px solid var(--line);margin-bottom:48px}
+.kicker{font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:16px}
+h1{font-size:38px;line-height:1.28;margin:0 0 16px;letter-spacing:-.02em;font-weight:700}
+.lede{font-size:17px;color:var(--ink-2);max-width:760px;margin:0 0 28px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 28px;font-size:13px;color:var(--muted)}
+.meta b{color:var(--ink);font-weight:600}
+/* ---------- toc ---------- */
+.toc{position:sticky;top:32px;align-self:start;font-size:13px;border-left:1px solid var(--line);padding-left:16px}
+.toc p{margin:0 0 10px;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.toc a{display:block;padding:5px 0;color:var(--ink-2);line-height:1.5}
+.toc a:hover{color:var(--accent)}
+.toc a.sub{padding-left:10px;color:var(--muted);font-size:12.5px}
+/* ---------- sections ---------- */
+main{min-width:0}
+section{margin-bottom:56px;scroll-margin-top:24px}
+h2{font-size:22px;line-height:1.4;margin:0 0 6px;letter-spacing:-.01em;display:flex;align-items:baseline;gap:10px}
+h2 .num{font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.08em;padding-top:2px}
+.sub{color:var(--muted);font-size:13.5px;margin:0 0 20px}
+h3{font-size:15.5px;margin:28px 0 10px;font-weight:650}
+p{margin:0 0 12px;color:var(--ink-2)}
+ul,ol{margin:0 0 14px;padding-left:20px;color:var(--ink-2)}
+li{margin-bottom:6px}
+strong{color:var(--ink);font-weight:650}
+/* ---------- components ---------- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);padding:20px 22px;margin-bottom:14px}
+.callout{background:var(--accent-soft);border:1px solid #CFE4DC;border-radius:var(--radius);padding:16px 20px;margin:18px 0}
+.callout .t{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--accent);margin-bottom:6px}
+.callout p{margin:0;font-size:14px;color:#20453C}
+.callout.warn{background:var(--warn-soft);border-color:#EEDCBE}
+.callout.warn .t{color:var(--warn)} .callout.warn p{color:#5E3D14}
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin:12px 0 18px;background:var(--surface)}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.04em;color:var(--muted);font-weight:600;background:var(--soft);white-space:nowrap}
+td b{font-weight:650}
+tr:last-child td{border-bottom:0}
+.table-wrap{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+/* module card */
+.mod{border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--surface);padding:0;overflow:hidden;margin-bottom:18px}
+.mod-h{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line);background:var(--soft)}
+.mod-h .tag{width:34px;height:34px;border-radius:9px;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700;flex:none}
+.mod-h h3{margin:0;font-size:16px}
+.mod-h em{font-style:normal;font-size:12.5px;color:var(--muted);margin-left:auto;text-align:right}
+.mod-b{padding:16px 20px 18px}
+.kv{display:grid;grid-template-columns:86px 1fr;gap:6px 14px;font-size:13.5px;margin-bottom:4px}
+.kv dt{color:var(--muted);font-size:12.5px;padding-top:1px}
+.kv dd{margin:0;color:var(--ink-2)}
+/* loop diagram */
+.loop{display:flex;align-items:stretch;gap:0;flex-wrap:wrap;margin:18px 0 6px}
+.loop .n{flex:1 1 130px;min-width:120px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px}
+.loop .n b{display:block;font-size:13.5px;margin-bottom:2px}
+.loop .n span{font-size:12px;color:var(--muted);line-height:1.5}
+.loop .n.hi{border-color:#BBD9CD;background:var(--accent-soft)}
+.loop .ar{display:flex;align-items:center;justify-content:center;width:26px;color:#B4BCB8;font-size:13px;flex:none}
+/* priority chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 18px}
+.chip{font-size:12.5px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink-2)}
+.chip.p0{border-color:#BBD9CD;background:var(--accent-soft);color:#1B5C4B;font-weight:600}
+.foot{grid-column:1/-1;border-top:1px solid var(--line);padding-top:20px;font-size:12.5px;color:var(--muted);margin-top:8px}
+@media (max-width:900px){
+  .wrap{grid-template-columns:1fr;gap:0;padding:0 20px 64px}
+  .toc{display:none}
+  h1{font-size:28px}
+  .cover{padding-top:48px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="cover">
+    <div class="kicker">Product Architecture · v0.1</div>
+    <h1>跑步赚代币 + 电子宠物养成<br />移动 App 产品架构方案</h1>
+    <p class="lede">以真实运动量作为唯一产出源，驱动一只会饿、会成长、会进化的电子宠物。跑步是产出端，宠物是动机端，商店是回收端，数据是反馈端——四端闭合，形成可持续的运动习惯回路。</p>
+    <div class="meta">
+      <span>适用范围：<b>产品评审 / 开发排期 / 美术风格选型</b></span>
+      <span>方案层级：<b>架构与规则，不含技术选型</b></span>
+      <span>状态：<b>待评审</b></span>
+    </div>
+  </header>
+
+  <nav class="toc">
+    <p>目录</p>
+    <a href="#s1">1 产品定位与闭环</a>
+    <a href="#s2">2 五大主模块</a>
+    <a class="sub" href="#m1">2.1 用户</a>
+    <a class="sub" href="#m2">2.2 跑步</a>
+    <a class="sub" href="#m3">2.3 宠物</a>
+    <a class="sub" href="#m4">2.4 商店</a>
+    <a class="sub" href="#m5">2.5 数据</a>
+    <a href="#s3">3 三个次要系统</a>
+    <a href="#s4">4 代币经济系统</a>
+    <a href="#s5">5 宠物养成数值</a>
+    <a href="#s6">6 反作弊与数据校验</a>
+    <a href="#s7">7 MVP 范围与优先级</a>
+    <a href="#s8">8 风险与应对</a>
+  </nav>
+
+  <main>
+
+    <!-- ================= 1 ================= -->
+    <section id="s1">
+      <h2><span class="num">01</span>产品定位与核心闭环</h2>
+      <p class="sub">先定义"为什么跑"，再定义"跑完给什么"。</p>
+
+      <h3>一句话定位</h3>
+      <p>把跑步变成一件"有去处的努力"：每公里都换成代币，代币养一只真正属于你的电子宠物，宠物的成长反过来要求你明天继续出门。</p>
+
+      <h3>目标用户</h3>
+      <div class="table-wrap"><table>
+        <tr><th>人群</th><th>核心动机</th><th>设计侧重</th></tr>
+        <tr><td><b>轻运动启动者</b><br />18–30 岁，想动但缺动力</td><td>需要外部理由才能出门</td><td>低门槛、即时反馈、宠物撒娇式提醒</td></tr>
+        <tr><td><b>习惯型跑者</b><br />已有周跑习惯</td><td>记录、趋势、被认可</td><td>数据看板、连续天数、同水平排行</td></tr>
+        <tr><td><b>收集型玩家</b><br />对图鉴、稀有度敏感</td><td>完成收集、展示稀有</td><td>图鉴、进化形态、展示位与皮肤</td></tr>
+      </table></div>
+
+      <h3>核心闭环</h3>
+      <div class="loop">
+        <div class="n"><b>跑步</b><span>GPS + 步频采集，产出真实距离</span></div>
+        <div class="ar">→</div>
+        <div class="n"><b>结算代币</b><span>距离 × 系数，当日封顶</span></div>
+        <div class="ar">→</div>
+        <div class="n hi"><b>喂养与训练</b><span>商店消耗，宠物状态回升</span></div>
+        <div class="ar">→</div>
+        <div class="n"><b>成长与反馈</b><span>升级、进化、技能加成</span></div>
+        <div class="ar">→</div>
+        <div class="n"><b>再跑一次</b><span>更高收益 + 新目标</span></div>
+      </div>
+
+      <p>闭环要成立，必须同时存在三个"钩子"，缺一个就会断：</p>
+      <ul>
+        <li><b>即时钩子</b>——跑完 3 秒内的结算动画，代币、经验、宠物反应一次给全，这是留存的第一道门槛。</li>
+        <li><b>短期钩子</b>——每日任务与连续天数，解决"今天要不要跑"的问题。</li>
+        <li><b>长期钩子</b>——图鉴、进化形态、成就，解决"为什么下个月还跑"的问题。</li>
+      </ul>
+
+      <div class="callout">
+        <div class="t">关键设计约束</div>
+        <p>代币必须<strong>封闭内循环</strong>：不可提现、不可转赠、不可交易。一旦代币能被换成钱，"跑步"就变成"打工"，随之而来的是作弊、外挂与合规风险。这是整套经济系统的地基。</p>
+      </div>
+    </section>
+
+    <!-- ================= 2 ================= -->
+    <section id="s2">
+      <h2><span class="num">02</span>五大主模块</h2>
+      <p class="sub">用户、跑步、宠物、商店、数据。每个模块只解决一个问题，边界清晰才不会被需求撑爆。</p>
+
+      <div class="table-wrap"><table>
+        <tr><th>模块</th><th>一句话定位</th><th>核心职责</th><th>主入口</th></tr>
+        <tr><td><b>用户</b></td><td>身份与资产底座</td><td>账号、设备与授权、等级、钱包流水</td><td>我的</td></tr>
+        <tr><td><b>跑步</b></td><td>唯一价值生产端</td><td>记录、校验、结算、历史</td><td>首页</td></tr>
+        <tr><td><b>宠物</b></td><td>情感与动机引擎</td><td>状态、养成、技能、进化</td><td>宠物</td></tr>
+        <tr><td><b>商店</b></td><td>唯一代币回收端</td><td>商品、兑换、背包、活动</td><td>商店</td></tr>
+        <tr><td><b>数据</b></td><td>反馈与洞察</td><td>看板、趋势、周报、目标</td><td>数据</td></tr>
+      </table></div>
+
+      <div class="mod" id="m1">
+        <div class="mod-h"><div class="tag">2.1</div><h3>用户模块</h3><em>身份 · 授权 · 资产</em></div>
+        <div class="mod-b">
+          <dl class="kv">
+            <dt>定位</dt><dd>所有模块的公共底座。它不产生内容，只提供身份、权限与余额，任何模块都需要读它。</dd>
+            <dt>核心功能</dt><dd>手机号 / 三方登录；运动与定位权限引导；健康数据授权（可选）；用户等级（累计里程与天数决定）；钱包（余额、收支明细、异常流水标记）；隐私与通知设置。</dd>
+            <dt>关键页面</dt><dd>登录与授权页、个人主页、钱包明细、设置、数据导出。</dd>
+            <dt>模块关系</dt><dd>向跑步提供设备与权限状态；向商店提供余额与消费资格；向社交提供主页资料。</dd>
+            <dt>衡量指标</dt><dd>授权通过率、注册到首次跑步的转化率、D1 / D7 留存。</dd>
+          </dl>
+        </div>
+      </div>
+
+      <div class="mod" id="m2">
+        <div class="mod-h"><div class="tag">2.2</div><h3>跑步模块</h3><em>唯一产出源</em></div>
+        <div class="mod-b">
+          <dl class="kv">
+            <dt>定位</dt><dd>整个产品的"发动机"。没有有效跑步数据，代币、宠物、商店全部停摆，因此它也是反作弊的主战场。</dd>
+            <dt>核心功能</dt>
+            <dd>
+              <b>跑前</b>：自由跑 / 任务跑（带着宠物目标出去）、GPS 定位与精度提示、热身引导；<br />
+              <b>跑中</b>：实时距离、配速、时长、心率（有设备时）、语音播报、暂停与继续、锁屏防误触、掉线重连；<br />
+              <b>跑后</b>：结算页（距离、配速、代币明细逐项展开、宠物经验与状态变化、连续天数）、轨迹回放、异常提示；<br />
+              <b>历史</b>：记录列表、单次详情、月度汇总。
+            </dd>
+            <dt>关键页面</dt><dd>跑步准备页、实时跑步页、结算页、记录列表、记录详情。</dd>
+            <dt>模块关系</dt><dd>结算结果同时写入钱包（代币）、宠物（经验与状态）、数据模块（记录）；读取宠物加成影响系数。</dd>
+            <dt>衡量指标</dt><dd>开跑率、完成率、人均周跑次数、异常数据占比。</dd>
+          </dl>
+        </div>
+      </div>
+
+      <div class="mod" id="m3">
+        <div class="mod-h"><div class="tag">2.3</div><h3>宠物模块</h3><em>情感与成长</em></div>
+        <div class="mod-b">
+          <dl class="kv">
+            <dt>定位</dt><dd>把"代币"翻译成"关系"。用户不是为了攒数字而跑，而是为了不让自己的宠物饿着——这是留存的情感支点。</dd>
+            <dt>核心功能</dt>
+            <dd>
+              <b>品种</b>：每只宠物对应一个真实存在的品种（拉布拉多、金毛、柴犬、柯基、哈士奇、加菲猫、英短蓝猫、布偶猫等），像素形象按真实识别特征还原——耳型、脸型、毛色分布与眼色，而不是通用卡通动物；<br />
+              <b>状态</b>：饱食、心情、体力、亲密度，随时间自然衰减；<br />
+              <b>互动</b>：喂食、抚摸、玩耍、训练（消耗体力换技能经验）；<br />
+              <b>成长</b>：等级与阶段（幼年 → 成长 → 成熟 → 稀有形态），进化需满足等级 + 道具 + 条件；<br />
+              <b>技能</b>：被动加成，如"疾风步伐"提高代币获取、"元气之心"减缓心情衰减。
+            </dd>
+            <dt>关键页面</dt><dd>宠物主页、属性详情、互动与训练页、进化页、图鉴详情页。</dd>
+            <dt>模块关系</dt><dd>消耗商店道具；把状态反馈给跑步（状态差则收益打折）；向社交与图鉴输出展示形象。</dd>
+            <dt>衡量指标</dt><dd>日互动次数、喂养率、进化完成率、宠物命名率（情感投入的先行指标）。</dd>
+          </dl>
+        </div>
+      </div>
+
+      <div class="mod" id="m4">
+        <div class="mod-h"><div class="tag">2.4</div><h3>商店模块</h3><em>唯一回收端</em></div>
+        <div class="mod-b">
+          <dl class="kv">
+            <dt>定位</dt><dd>经济系统的"下水口"。没有足够强的消耗，代币就会通胀到失去意义，跑步的正反馈随之贬值。</dd>
+            <dt>核心功能</dt><dd>分类：食物 / 玩具与清洁 / 训练道具 / 装饰皮肤 / 宠物蛋与图鉴 / 限时增益；商品详情与购买确认；背包与使用；每日特惠与限时活动；余额不足时的引导（去跑步，而不是去充值）。</dd>
+            <dt>关键页面</dt><dd>商店首页、分类列表、商品详情、背包、购买结果。</dd>
+            <dt>模块关系</dt><dd>接收用户模块余额；输出道具到宠物模块；与图鉴系统共享"蛋"这一稀有产出。</dd>
+            <dt>衡量指标</dt><dd>代币回收率、人均消费、商品动销率、余额中位数。</dd>
+          </dl>
+        </div>
+      </div>
+
+      <div class="mod" id="m5">
+        <div class="mod-h"><div class="tag">2.5</div><h3>数据模块</h3><em>反馈与洞察</em></div>
+        <div class="mod-b">
+          <dl class="kv">
+            <dt>定位</dt><dd>把零散的跑步记录变成"看得见的进步"。它不生产价值，但决定用户是否相信自己在变好。</dd>
+            <dt>核心功能</dt><dd>看板（本周里程、次数、时长、代币收支、宠物成长曲线）；趋势（配速变化、跑步时段分布、连续性热力图）；单次记录详情（轨迹、分段配速）；周报自动生成与分享卡；周目标与挑战任务。</dd>
+            <dt>关键页面</dt><dd>数据首页、记录详情、周报卡、目标设置。</dd>
+            <dt>模块关系</dt><dd>读取跑步与宠物数据；产出的洞察反向驱动任务推荐（如"你周三最常跑，今天安排 3km 恢复跑"）。</dd>
+            <dt>衡量指标</dt><dd>看板访问率、周报分享率、目标达成率。</dd>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 3 ================= -->
+    <section id="s3">
+      <h2><span class="num">03</span>三个次要系统</h2>
+      <p class="sub">次要≠可删。它们负责把"每天跑"延长成"每周跑、每月跑"。</p>
+
+      <div class="card">
+        <h3 style="margin-top:0">3.1 成就系统</h3>
+        <p><b>定位</b>：长期目标的锚点，给"没有宠物需求"的用户一个留下来的理由。</p>
+        <p><b>类型</b>：里程类（累计 100 / 500 / 1000 km）、连续类（7 / 30 / 100 天）、配速类（首次破 6'/km）、收集类（集齐某系列图鉴）、社交类（好友互动 50 次）。</p>
+        <p><b>接入方式</b>：结算页即时解锁提示；个人主页成就墙展示；一次性发放代币或专属装饰，不可重复领取。</p>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0">3.2 社交系统</h3>
+        <p><b>定位</b>：轻社交，只做"被看见"，不做"被比较"。跑步类产品的社交一旦变成攀比，会直接劝退大部分新手。</p>
+        <p><b>功能</b>：好友、互访宠物（点赞 / 投喂）、同水平周榜（按周里程分档，避免大神碾压）、分享卡（结算卡与周报卡）。</p>
+        <p><b>接入方式</b>：首页好友动态卡；宠物页互访入口；排行榜按档位分组；分享回流落在落地页而非首页。</p>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0">3.3 图鉴系统</h3>
+        <p><b>定位</b>：把"养成"变成"收集"。图鉴是最强的长期回收池，也是最自然的付费点（如果后续开放装饰类付费）。</p>
+        <p><b>要素</b>：真实品种图鉴（犬 / 猫两大分支）、稀有度分级、获取途径（初始、蛋孵化、行为条件、活动）、收集进度与系列奖励、品种详情（识别特征、性格标签、被动加成）。</p>
+        <p><b>品种分级建议</b>：</p>
+        <div class="table-wrap"><table>
+          <tr><th>稀有度</th><th>品种示例</th><th>解锁方式</th><th>像素形象还原重点</th></tr>
+          <tr><td><b>普通</b></td><td>中华田园猫（橘）、拉布拉多、金毛寻回犬</td><td>新手初始 / 常规孵化</td><td>垂耳与方形宽吻、金色长毛与体型差异、额头虎斑纹</td></tr>
+          <tr><td><b>稀有</b></td><td>柴犬、柯基、哈士奇、加菲猫、英短蓝猫</td><td>稀有蛋 / 连续 7 天 / 活动</td><td>立耳角度、柯基矮脚长身、哈士奇面罩与蓝眼、加菲扁脸、英短圆脸小耳</td></tr>
+          <tr><td><b>史诗</b></td><td>布偶猫</td><td>史诗蛋 / 连续 30 天</td><td>重点色面罩、长毛蓬松轮廓、蓝眼</td></tr>
+        </table></div>
+        <p><b>品类不止犬猫</b>：兔（垂耳兔）、仓鼠、刺猬、龙猫、鸟（玄凤鹦鹉）、鸭（柯尔鸭）等小型萌宠按同一套像素规范绘制，蛋池按犬 / 猫 / 小型宠物分池管理。小型宠物体型小、培养成本低，用于承接新手过渡与轻量陪伴需求。</p>
+        <p><b>像素形象规格</b>：32 × 32 基准网格、三档明暗 + 深棕描边，输出 64 / 128 / 256 三档；采用硬边像素、关闭抗锯齿，保证缩放后边缘干净。同一品种的形象固定，成长只改变姿态与装饰——<strong>收集的是品种，培养的是个体</strong>。</p>
+        <p><b>接入方式</b>：宠物模块的进化结果写入图鉴；商店出售蛋；活动限定品种只在活动期可获得，过期不返场。</p>
+      </div>
+    </section>
+
+    <!-- ================= 4 ================= -->
+    <section id="s4">
+      <h2><span class="num">04</span>代币经济系统</h2>
+      <p class="sub">以下数值均为<strong>初始建议值</strong>，用于建立结构，正式上线前必须用真实数据回调。</p>
+
+      <h3>4.1 产出规则</h3>
+      <div class="table-wrap"><table>
+        <tr><th>来源</th><th>规则</th><th>建议值</th><th>约束</th></tr>
+        <tr><td>基础距离</td><td>每 100 m</td><td>1 代币</td><td>每日前 5 km 全额</td></tr>
+        <tr><td>距离衰减</td><td>5 km 之后的部分</td><td>0.5 代币 / 100 m</td><td>抑制"骑车刷量"</td></tr>
+        <tr><td>配速系数</td><td>进入个人目标配速区间</td><td>×1.1 ~ ×1.3</td><td>每日只计一次</td></tr>
+        <tr><td>连续天数</td><td>连跑 3 / 7 / 14 / 30 天</td><td>+10% / +15% / +20% / +30%</td><td>叠加后总系数封顶 1.5×</td></tr>
+        <tr><td>每日任务</td><td>3 个轻量任务</td><td>20 ~ 50 代币 / 个</td><td>每日 0 点刷新</td></tr>
+        <tr><td>成就与里程碑</td><td>一次性达成</td><td>100 ~ 500 代币</td><td>不可重复领取</td></tr>
+        <tr><td>宠物加成</td><td>技能等级 + 当前心情</td><td>×0.8 ~ ×1.2</td><td>与配速系数相乘后仍封顶</td></tr>
+        <tr><td>新人加速</td><td>注册首周</td><td>额外 +30%</td><td>用于快速建立"第一只宠物"</td></tr>
+      </table></div>
+
+      <h3>4.2 消耗与回收</h3>
+      <div class="table-wrap"><table>
+        <tr><th>场景</th><th>价格区间（代币）</th><th>预期频率</th><th>设计意图</th></tr>
+        <tr><td>食物</td><td>30 ~ 120</td><td>每日 1 ~ 3 次</td><td>刚性日常消耗，稳住基础回收</td></tr>
+        <tr><td>玩具与清洁</td><td>50 ~ 150</td><td>每周</td><td>提升心情，非刚性但影响收益</td></tr>
+        <tr><td>训练道具</td><td>80 ~ 200</td><td>每周</td><td>技能成长，制造中期目标</td></tr>
+        <tr><td>装饰 / 皮肤</td><td>300 ~ 1500</td><td>低频</td><td>主力储蓄池，情绪价值最高</td></tr>
+        <tr><td>宠物蛋</td><td>800 ~ 3000</td><td>目标性消费</td><td>图鉴入口，最强的长期回收</td></tr>
+        <tr><td>增益 / 加速</td><td>100 ~ 300</td><td>谨慎投放</td><td>容易破坏平衡，建议限活动</td></tr>
+      </table></div>
+
+      <h3>4.3 平衡原则</h3>
+      <ul>
+        <li><b>净产出略大于基础消耗</b>：单日净产出约为基础日消耗的 1.1 ~ 1.3 倍——跑得多的人能攒下钱，但攒不出最高档商品，制造"再跑几天就够了"的牵引。</li>
+        <li><b>储蓄型回收为主</b>：真正的回收靠皮肤与宠物蛋这类高单价目标，而不是靠把食物定价定到用户吃不起。饥饿感不能变成惩罚。</li>
+        <li><b>硬性封顶 + 递减</b>：日产出上限与 5 km 后衰减同时存在，任何单日暴走都无法打破长期节奏。</li>
+        <li><b>可监控</b>：日产出 / 日消耗比、人均余额、余额分位数、商品动销率四项为核心看板，任一指标偏离阈值即触发调价或活动回收。</li>
+      </ul>
+
+      <div class="callout warn">
+        <div class="t">通胀预警线</div>
+        <p>当人均余额连续两周以超过 15% 的速度上涨，说明回收端失效。优先手段依次为：上新高价装饰 → 开限定活动池 → 微调食物价格；<strong>不要</strong>直接砍产出，那会让用户觉得"白跑了"。</p>
+      </div>
+    </section>
+
+    <!-- ================= 5 ================= -->
+    <section id="s5">
+      <h2><span class="num">05</span>宠物养成数值框架</h2>
+      <p class="sub">目标是"每天 2 分钟能照顾好"，而不是"每天 20 分钟打卡"。</p>
+
+      <h3>5.1 属性定义</h3>
+      <div class="table-wrap"><table>
+        <tr><th>属性</th><th>范围 / 变化</th><th>作用</th><th>衰减规则</th></tr>
+        <tr><td>等级 / 经验</td><td>Lv.1 ~ 60</td><td>解锁形态、技能槽</td><td>不衰减</td></tr>
+        <tr><td>饱食</td><td>0 ~ 100</td><td>&lt;30 时经验获取 -30%</td><td>每小时 -4（约 25 小时见底）</td></tr>
+        <tr><td>心情</td><td>0 ~ 100</td><td>&lt;30 时代币加成 -20%</td><td>每小时 -3，互动与跑步回升</td></tr>
+        <tr><td>体力</td><td>0 ~ 100</td><td>&lt;20 时无法训练</td><td>训练消耗，休息与睡眠恢复</td></tr>
+        <tr><td>亲密度</td><td>0 ~ 100</td><td>影响互动反馈与部分技能解锁</td><td>缓慢衰减，长期互动累积</td></tr>
+      </table></div>
+
+      <h3>5.2 成长节奏</h3>
+      <ul>
+        <li><b>Lv.1–10（新手期）</b>：单次跑步可升 1–2 级，重点是"立刻看到变化"。</li>
+        <li><b>Lv.10–30（习惯期）</b>：升级需要 3–5 次跑步，靠每日任务与连续天数撑住。</li>
+        <li><b>Lv.30+（长期期）</b>：升级依赖成就与稀有道具，节奏放缓，转向图鉴收集。</li>
+      </ul>
+
+      <h3>5.3 训练、技能与进化</h3>
+      <p><b>训练</b>：消耗体力与训练道具，转化为技能经验。技能分两类——收益型（代币加成、经验加成）与生存型（减缓衰减、提高上限），避免全部堆在收益上导致数值飞涨。</p>
+      <p><b>进化</b>：条件为「等级达标 + 特定道具 + 行为条件（如连续跑 14 天）」。进化产出新形态并写入图鉴，同时开放新的展示位与被动。</p>
+
+      <div class="callout">
+        <div class="t">状态与产出的耦合原则</div>
+        <p>宠物状态只影响<strong>加成部分</strong>，绝不剥夺基础收益。心情差最多让你少赚 20%，而不是让你今天白跑——惩罚型机制是运动类 App 流失最快的原因之一。</p>
+      </div>
+    </section>
+
+    <!-- ================= 6 ================= -->
+    <section id="s6">
+      <h2><span class="num">06</span>反作弊与数据校验</h2>
+      <p class="sub">原则：宁可少发，不可误伤；宁可静默打折，不可弹窗指控。</p>
+
+      <h3>6.1 采集维度</h3>
+      <p>GPS 轨迹（含精度与卫星数）、计步 / 步频、加速度与陀螺仪、心率（设备支持时）、设备指纹、时间戳与网络环境。多源交叉是校验的基础——单一 GPS 数据几乎无法防住模拟。</p>
+
+      <h3>6.2 校验规则</h3>
+      <div class="table-wrap"><table>
+        <tr><th>风险类型</th><th>判定依据</th><th>处置方式</th></tr>
+        <tr><td>速度异常</td><td>持续高于 25 km/h 或低于 3 km/h</td><td>剔除该段距离，不计入结算</td></tr>
+        <tr><td>GPS 跳点</td><td>相邻采样点位移突变超过阈值</td><td>轨迹平滑，异常点不计距离</td></tr>
+        <tr><td>轨迹不合理</td><td>闭合环路重复、原地折返、长时间静止漂移</td><td>收益降权（×0.3 ~ ×0.5）</td></tr>
+        <tr><td>无步频数据</td><td>有 GPS 位移但步频缺失或恒定异常</td><td>收益 ×0.5，连续多次转人工</td></tr>
+        <tr><td>模拟器 / 多开</td><td>设备指纹重复、虚拟定位特征</td><td>限制奖励与排行榜，不封基础功能</td></tr>
+        <tr><td>短时高频</td><td>24 小时内多次超长距离记录</td><td>冻结结算，进入人工复核队列</td></tr>
+      </table></div>
+
+      <h3>6.3 分级处置</h3>
+      <ol>
+        <li><b>提示</b>：首次轻微异常，仅提示"本次数据未完全计入"。</li>
+        <li><b>打折</b>：中度异常，收益按比例折算，仍发放基础部分。</li>
+        <li><b>封顶</b>：当日累计异常，停止当日后续产出。</li>
+        <li><b>限制</b>：设备级异常，限制排行榜、图鉴稀有产出与活动资格。</li>
+      </ol>
+      <p>同时提供降级路径：室内跑步、跑步机模式、手动补录（收益显著低于 GPS 记录），让"定位失败"的用户不至于当天零收益。</p>
+    </section>
+
+    <!-- ================= 7 ================= -->
+    <section id="s7">
+      <h2><span class="num">07</span>MVP 范围与优先级</h2>
+      <p class="sub">首版只验证一件事：用户是否愿意为了养宠物而多跑一次。</p>
+
+      <div class="chips">
+        <span class="chip p0">P0 必须</span><span class="chip">P1 次版本</span><span class="chip">P2 后续</span>
+      </div>
+
+      <div class="table-wrap"><table>
+        <tr><th>优先级</th><th>范围</th><th>理由</th></tr>
+        <tr>
+          <td><b>P0</b></td>
+          <td>注册登录与授权、开始 / 结束跑步 + GPS 记录、结算代币、宠物基础状态与喂食、商店基础食物、跑步历史列表</td>
+          <td>构成最小闭环：能跑、能赚、能喂、能看。缺任何一环，产品不成立。</td>
+        </tr>
+        <tr>
+          <td><b>P1</b></td>
+          <td>连续天数、每日任务、成就、宠物训练与技能、数据看板、宠物命名与互动</td>
+          <td>把"用一次"变成"用一周"。</td>
+        </tr>
+        <tr>
+          <td><b>P2</b></td>
+          <td>图鉴系统、社交与排行榜、周报分享、皮肤装饰、宠物蛋</td>
+          <td>把"用一周"变成"用一个月"，同时建立长期回收池。</td>
+        </tr>
+        <tr>
+          <td><b>首版不做</b></td>
+          <td>现金内购、宠物对战、复杂装备词条、多人组队跑、代币交易</td>
+          <td>都会显著拉高复杂度与风险，且不服务于核心验证。</td>
+        </tr>
+      </table></div>
+
+      <h3>页面信息架构</h3>
+      <div class="table-wrap"><table>
+        <tr><th>Tab</th><th>核心内容</th><th>次级内容</th></tr>
+        <tr><td>跑步（首页）</td><td>宠物舞台、今日目标、开始跑步</td><td>任务卡、好友动态</td></tr>
+        <tr><td>宠物</td><td>状态、互动、训练</td><td>进化、图鉴入口</td></tr>
+        <tr><td>商店</td><td>分类、推荐</td><td>背包、限时活动</td></tr>
+        <tr><td>数据</td><td>看板、趋势</td><td>记录详情、周报</td></tr>
+        <tr><td>我的</td><td>资料、等级</td><td>成就墙、好友、钱包、设置</td></tr>
+      </table></div>
+    </section>
+
+    <!-- ================= 8 ================= -->
+    <section id="s8">
+      <h2><span class="num">08</span>风险与应对</h2>
+      <div class="table-wrap"><table>
+        <tr><th>风险</th><th>影响</th><th>应对</th></tr>
+        <tr><td>代币通胀</td><td>商店失去意义，跑步反馈贬值</td><td>日封顶 + 距离衰减 + 储蓄型回收池 + 四项监控指标</td></tr>
+        <tr><td>作弊刷币</td><td>经济崩坏，正常用户不公平</td><td>多源交叉校验、分级处置、设备风控、静默打折</td></tr>
+        <tr><td>养成疲劳</td><td>中后期日常操作变成负担</td><td>压缩单日操作至 2 分钟内、提供托管喂养、用活动替代日常</td></tr>
+        <tr><td>惩罚过重致流失</td><td>用户因"没照顾好"而放弃</td><td>状态只影响加成，不剥夺基础收益</td></tr>
+        <tr><td>社交冷启动</td><td>分享与排行无人响应</td><td>首版不依赖社交，靠图鉴与周报驱动；排行按水平分档</td></tr>
+        <tr><td>权限被拒</td><td>无法采集数据，当天零产出</td><td>提供室内 / 手动补录的降级路径</td></tr>
+        <tr><td>数值失控</td><td>成长过快导致内容耗尽</td><td>阶段化成长曲线，Lv.30 后转向收集而非等级</td></tr>
+      </table></div>
+
+      <div class="callout">
+        <div class="t">下一步</div>
+        <p>本方案确认后，进入美术风格选型（已提供四套可打开的页面示例），选定风格后再落地页面结构与组件规范。</p>
+      </div>
+    </section>
+
+    <div class="foot">本方案为产品架构层面的设计建议，所有数值均为初始设定，需在真实用户数据下迭代校准。</div>
+  </main>
+</div>
+</body>
+</html>
