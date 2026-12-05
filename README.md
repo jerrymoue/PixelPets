@@ -2,7 +2,7 @@
 
 一款星露谷像素风格的电子宠物养成游戏：把每天的步数兑换成代币，用来孵化、喂养、陪伴你的宠物，看它从幼年一路长到成熟。
 
-- 在线试玩：<https://jerrymoue.github.io/PixelPets/>
+- Windows 桌面版：[PixelPets-Windows-v3.0.zip](./PixelPets-Windows-v3.0.zip)
 - 安卓安装包：[PixelPets-v3.0.apk](./PixelPets-v3.0.apk)
 
 ![中华田园猫](assets/pets/tabby_adult.jpg)
@@ -43,14 +43,20 @@ server/server.js           社交与账号服务端（Node.js，零依赖）
 android/                   Android 壳工程与打包脚本
   build.ps1                一键打包 APK
   app/src/main/            AndroidManifest、Java、图标等源码
+windows/                   Windows 桌面版（WebView2 + WinForms）
+  PixelPets.cs             桌面窗口入口
+  build.ps1                一键编译并打包 zip
 PixelPets-v3.0.apk         最新安卓安装包
+PixelPets-Windows-v3.0.zip 最新 Windows 桌面版
 ```
 
 ## 安装教程
 
-### 方式一：在线试玩（推荐，无需安装）
+### 方式一：Windows 桌面版（推荐，免安装）
 
-直接用浏览器打开 <https://jerrymoue.github.io/PixelPets/>，电脑与手机均可。
+1. 下载 `PixelPets-Windows-v3.0.zip` 并解压到任意文件夹。
+2. 双击 `PixelPets.exe` 即可运行，存档保存在 `%LOCALAPPDATA%\PixelPetsDesktop`。
+3. 需要 Microsoft Edge WebView2 Runtime（Windows 10 / 11 一般已自带）。
 
 ### 方式二：安卓手机安装
 
