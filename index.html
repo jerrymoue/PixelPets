@@ -499,6 +499,17 @@ img{-webkit-user-drag:none}
 .notif b{display:block;font-size:12px;font-weight:600;line-height:1.45;color:var(--ink2)}
 .notif.unread b{color:var(--ink);font-weight:700}
 .notif span{font-size:10px;color:var(--muted)}
+.notif .ni svg{width:16px;height:16px}
+.sparkcard .flame svg{width:17px;height:17px}
+.reqrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(15,23,42,.05)}
+.reqrow:last-child{border-bottom:0}
+.reqrow .fava{width:46px;height:46px;border-radius:14px;overflow:hidden;position:relative;flex:none;
+  background:linear-gradient(165deg,#FDF8EA,#F3EAD3);border:1px solid rgba(15,23,42,.05)}
+.reqrow .fava .rigbox{position:absolute;inset:0}
+.reqrow .rmain{flex:1;min-width:0}
+.reqrow .rmain b{display:block;font-size:13.5px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reqrow .rmain p{font-size:10.5px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reqrow .btn{min-height:32px;padding:0 11px;font-size:12px;flex:none}
 .soc-tools{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
 .fbig{position:relative;aspect-ratio:1.05;border-radius:20px;overflow:hidden;
   background:linear-gradient(170deg,#FDF8EA,#F8F0DC);border:1px solid rgba(15,23,42,.05)}
@@ -826,6 +837,7 @@ img{-webkit-user-drag:none}
     <span class="count" id="socialOnline">0 位在线</span>
   </header>
   <div class="card" id="socialMe"></div>
+  <div class="card" id="socialReqs" style="display:none"></div>
   <div class="card" id="socialNotifs"></div>
   <div class="card" id="socialFriends"></div>
 </section>
@@ -1034,7 +1046,7 @@ img{-webkit-user-drag:none}
     </div>
   </div>
 
-  <p class="ver">萌宠图鉴 v2.8 · 走路养大它<br>离线可用 · 进度保存在本机</p>
+  <p class="ver">萌宠图鉴 v3.0 · 走路养大它<br>离线可用 · 进度保存在本机</p>
 </section>
 
 <nav class="tabbar" id="tabbar">
@@ -1134,7 +1146,8 @@ img{-webkit-user-drag:none}
   var SAVE  = 'pixelpets_v2';
   var OLD   = 'pixelpets_proto_v1';
   var GOAL  = 8000, STEP_CAP = 20000, MANUAL_CAP = 2000;
-  var EGG_NORMAL = 80, EGG_RARE = 200;
+  var EGG_NORMAL = 80, EGG_RARE = 200, RENAME_COST = 50;
+  var ADVENTURE_DAILY_LIMIT = 3;
 
   var QS = {};
   location.search.replace(/^\?/, '').split('&').forEach(function(kv){
@@ -2387,7 +2400,7 @@ img{-webkit-user-drag:none}
       streak:{ count:0, last:'' },
       scene:'meadow', scenes:{ meadow:1 },
       remind:true, welcome:false,
-      social:{ id:'', token:'', code:'', name:'', friends:[], notifications:[], unread:0, connected:false, at:0, err:'' },
+      social:{ id:'', token:'', code:'', uid:'', name:'', friends:[], friendReqs:[], advQuota:{ limit:3, used:0, left:3 }, notifications:[], unread:0, connected:false, at:0, err:'' },
       axesAt: now, savedAt: now
     };
   }
@@ -2422,9 +2435,11 @@ img{-webkit-user-drag:none}
       if(n > 0 && itemById(k)) s.bag[k] = n;
       else delete s.bag[k];
     });
-    s.social = Object.assign({ id:'', token:'', code:'', name:'', friends:[], notifications:[], unread:0, connected:false, at:0, err:'' }, s.social || {});
+    s.social = Object.assign({ id:'', token:'', code:'', uid:'', name:'', friends:[], friendReqs:[], advQuota:{ limit:3, used:0, left:3 }, notifications:[], unread:0, connected:false, at:0, err:'' }, s.social || {});
     s.social.friends = Array.isArray(s.social.friends) ? s.social.friends : [];
+    s.social.friendReqs = Array.isArray(s.social.friendReqs) ? s.social.friendReqs : [];
     s.social.notifications = Array.isArray(s.social.notifications) ? s.social.notifications : [];
+    s.social.advQuota = Object.assign({ limit:3, used:0, left:3 }, s.social.advQuota || {});
     s.social.unread = Math.max(0, Math.floor(num(s.social.unread, 0)));
     if(!s.scenes[s.scene]) s.scene = 'meadow';
     if(!s.axesAt) s.axesAt = Date.now();
@@ -2497,10 +2512,20 @@ img{-webkit-user-drag:none}
   /* ============================================================
      步数与代币
      ============================================================ */
+  var sensorCache = { day:'', v:-1 };
   function sensorSteps(){
-    if(DEMO >= 0) return DEMO;
-    try{ if(window.StepBridge && window.StepBridge.todaySteps) return window.StepBridge.todaySteps(); }catch(e){}
-    return -1;
+    var n = -1;
+    if(DEMO >= 0){
+      n = DEMO;
+    }else{
+      try{ if(window.StepBridge && window.StepBridge.todaySteps) n = window.StepBridge.todaySteps(); }catch(e){}
+    }
+    if(n >= 0){
+      sensorCache.day = dayKey();
+      sensorCache.v = n;
+      return n;
+    }
+    return sensorCache.day === dayKey() ? sensorCache.v : -1;
   }
   function todaySteps(){
     var n = sensorSteps();
@@ -2617,8 +2642,8 @@ img{-webkit-user-drag:none}
     var p = cur();
     if(!p || a !== 'pet') return;
     var gain = sceneEffect({ mood:5 });
+    gain.exp = 0;
     p.mood = clamp(p.mood + gain.mood);
-    if(gain.exp > 0) gainExp(p, gain.exp);
     state.daily.interacted = (state.daily.interacted || 0) + 1;
     haptic(10);
     actAnim('love', 1100);
@@ -3208,6 +3233,8 @@ img{-webkit-user-drag:none}
       '<div class="lrow"><div><b>' + esc(s.name || '铲屎官') + '</b>' +
         '<p class="tiny">编号 ' + esc(s.uid || '—') + ' · ' + (s.connected ? '已连接' : '连接中') + '</p></div>' +
         '<button class="btn sm" data-soc-logout>切换账号</button></div>' +
+      '<div class="lrow"><div><b>修改昵称</b><p class="tiny">每次 ' + RENAME_COST + ' 枚代币 · 好友会收到改名提醒</p></div>' +
+        '<button class="btn sm" data-soc-rename>改名</button></div>' +
       '<div class="lrow"><div><b>我的编号</b><p class="tiny">把编号发给朋友即可互加好友</p></div>' +
         '<button class="codechip" data-soc-copy style="margin:0">' + esc(s.uid || '—') + '<span>复制</span></button></div>';
   }
@@ -3217,15 +3244,29 @@ img{-webkit-user-drag:none}
      ============================================================ */
   var SOCIAL_API = 'http://47.117.55.13:3000';
   var socialBusy = false, socialDetailId = '';
-  var SOC_ICON = { pet:'抚', feed:'食', play:'玩', adventure:'险', spark:'火', friend:'友' };
+  var SOC_ICON_PATHS = {
+    pet:'<path d="M8.4 13.2V6.6a1.3 1.3 0 0 1 2.6 0v5.2"/><path d="M11 11.8V5.4a1.3 1.3 0 0 1 2.6 0v6.4"/><path d="M13.6 11.9V6.9a1.3 1.3 0 0 1 2.6 0v6.5"/><path d="M8.4 11.1 7.2 9.3a1.3 1.3 0 0 0-2.2 1.4l2.4 4.8a5.6 5.6 0 0 0 5 3.1h.6a4.4 4.4 0 0 0 4.4-4.4v-2.3"/>',
+    feed:'<path d="M4 11.5h16l-1.3 5.2a2 2 0 0 1-1.9 1.5H7.2a2 2 0 0 1-1.9-1.5L4 11.5Z"/><path d="M8 8.4c0-1 .7-1.5 1.2-2.1M12 8.4c0-1 .7-1.5 1.2-2.1M16 8.4c0-1 .7-1.5 1.2-2.1"/>',
+    play:'<circle cx="12" cy="12" r="7.5"/><path d="M5.1 9.6c2.4 1.4 4.5 1.4 6.9 0s4.5-1.4 6.9 0"/><path d="M5.1 14.4c2.4-1.4 4.5-1.4 6.9 0s4.5 1.4 6.9 0"/>',
+    adventure:'<circle cx="12" cy="12" r="7.8"/><path d="M15.4 8.6l-2 4.8-4.8 2 2-4.8 4.8-2Z"/>',
+    spark:'<path d="M12 3.2c3.3 3.6 5.2 6 5.2 8.7a5.2 5.2 0 0 1-10.4 0c0-1.6.8-3.1 2.1-4.5.3 1.2.8 1.9 1.7 2.5.2-2.4.7-4.6 1.4-6.7Z"/>',
+    friend:'<circle cx="9" cy="8.2" r="3"/><path d="M3.6 19c.6-3.1 2.8-4.9 5.4-4.9s4.8 1.8 5.4 4.9"/><circle cx="17" cy="9.2" r="2.2"/><path d="M16.1 14.6c2.2-.1 3.9 1.4 4.4 3.6"/>',
+    rename:'<path d="M4.2 19.8l.7-3.7L16.5 4.5a2 2 0 0 1 2.8 0l.2.2a2 2 0 0 1 0 2.8L7.9 19.1l-3.7.7Z"/><path d="M14.6 6.4l3 3"/>'
+  };
+  function socIcon(type){
+    var p = SOC_ICON_PATHS[type] || '<circle cx="12" cy="12" r="8"/><path d="M12 11.5v4"/><path d="M12 8.2h.01"/>';
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
+  }
   /* 聊天 / 道具选择器的瞬时状态（不存档，以服务端为准） */
   var chatOpenId = '', chatCache = {}, pickCtx = null;
 
   function socialState(){
-    if(!state.social) state.social = { id:'', token:'', code:'', uid:'', name:'', friends:[], notifications:[], unread:0, connected:false, at:0, err:'' };
+    if(!state.social) state.social = { id:'', token:'', code:'', uid:'', name:'', friends:[], friendReqs:[], advQuota:{ limit:3, used:0, left:3 }, notifications:[], unread:0, connected:false, at:0, err:'' };
     var s = state.social;
     s.friends = Array.isArray(s.friends) ? s.friends : [];
+    s.friendReqs = Array.isArray(s.friendReqs) ? s.friendReqs : [];
     s.notifications = Array.isArray(s.notifications) ? s.notifications : [];
+    s.advQuota = Object.assign({ limit:3, used:0, left:3 }, s.advQuota || {});
     return s;
   }
   function socialName(){
@@ -3279,6 +3320,8 @@ img{-webkit-user-drag:none}
     s.id = d.me.id; s.token = d.token || s.token;
     s.code = d.me.code; s.uid = d.me.uid; s.name = d.me.name || s.name;
     s.friends = d.friends || [];
+    s.friendReqs = Array.isArray(d.friendReqs) ? d.friendReqs : [];
+    s.advQuota = Object.assign({ limit:3, used:0, left:3 }, d.adventureQuota || s.advQuota || {});
     s.notifications = d.notifications || [];
     s.unread = Math.max(0, d.unread || 0);
     s.connected = true; s.err = ''; s.at = Date.now();
@@ -3383,7 +3426,23 @@ img{-webkit-user-drag:none}
       '<button class="btn sm primary" data-soc-add>加好友</button>' +
     '</div>' +
     (s.err ? '<p class="tiny" style="margin-top:10px;color:#C22A4A">' + esc(s.err) + ' · <button class="linkbtn inline" data-soc-retry>重试</button></p>' : '') +
-    '<p class="tiny" style="margin-top:10px">每个人都有独一无二的编号，把编号发给朋友就能互加。在线状态约 2 分钟内有效。</p>';
+    '<p class="tiny" style="margin-top:10px">每个人都有独一无二的编号，把编号发给朋友，对方同意后就会成为好友。在线状态约 2 分钟内有效。</p>';
+  }
+  function socialReqsHTML(){
+    var s = socialState();
+    var list = s.friendReqs || [];
+    if(!s.id || !s.token || !list.length) return '';
+    return '<div class="cardhead"><h3>好友申请</h3><span class="tag warn">' + list.length + ' 条待处理</span></div>' +
+      list.map(function(r){
+        var pet = r.pet || { key:'tabby', level:1, name:'' };
+        var breed = byKey(pet.key), pname = pet.name || '未命名';
+        return '<div class="reqrow">' +
+          '<div class="fava"><div class="rigbox">' + rig(breed.key, stageOf(pet.level || 1), 'idle') + '</div></div>' +
+          '<div class="rmain"><b>' + esc(r.name) + '</b><p>编号 ' + esc(r.uid || '—') + ' · ' + esc(pname) + ' · ' + socialAgo(r.at) + '</p></div>' +
+          '<button class="btn sm primary" data-soc-accept="' + esc(r.id) + '">同意</button>' +
+          '<button class="btn sm" data-soc-decline="' + esc(r.id) + '">拒绝</button>' +
+        '</div>';
+      }).join('');
   }
   function socialNotifHTML(){
     var s = socialState();
@@ -3395,7 +3454,7 @@ img{-webkit-user-drag:none}
     }
     var list = s.notifications.slice(0, 4).map(function(n){
       return '<div class="notif' + (n.read ? '' : ' unread') + '">' +
-        '<span class="ni">' + (SOC_ICON[n.type] || '·') + '</span>' +
+        '<span class="ni">' + socIcon(n.type) + '</span>' +
         '<div><b>' + esc(n.text) + '</b><span>' + socialAgo(n.at) + '</span></div>' +
       '</div>';
     }).join('');
@@ -3432,6 +3491,12 @@ img{-webkit-user-drag:none}
     var oc = $('socialOnline');
     if(oc) oc.textContent = online + ' 位在线';
     if($('socialMe')) $('socialMe').innerHTML = socialMeHTML();
+    var rq = $('socialReqs');
+    if(rq){
+      var rqHTML = socialReqsHTML();
+      rq.innerHTML = rqHTML;
+      rq.style.display = rqHTML ? '' : 'none';
+    }
     if($('socialNotifs')) $('socialNotifs').innerHTML = socialNotifHTML();
     if($('socialFriends')) $('socialFriends').innerHTML = socialFriendsHTML();
     updateSocialDot();
@@ -3448,11 +3513,17 @@ img{-webkit-user-drag:none}
     var pet = f.pet || { key:'tabby', level:1, hunger:80, mood:80, health:80, name:'' };
     var breed = byKey(pet.key), pname = pet.name || '未命名';
     var remain = f.actions || { pet:5, feed:5, play:5 };
+    var quota = socialState().advQuota || { limit:ADVENTURE_DAILY_LIMIT, used:0, left:ADVENTURE_DAILY_LIMIT };
+    var advLeft = Math.max(0, quota.left || 0);
     var adv = f.adventure, advHTML = '';
     if(!adv){
-      advHTML = '<div class="advcard"><b>一起出去玩耍</b>' +
-        '<p>带着 ' + esc(pname) + ' 出门 10 分钟，回来随机带回奖励或小麻烦。</p>' +
-        '<button class="btn primary" data-soc-adv="start" data-friend="' + esc(id) + '">出发冒险 ›</button></div>';
+      advHTML = advLeft > 0
+        ? '<div class="advcard"><b>一起出去玩耍</b>' +
+          '<p>带着 ' + esc(pname) + ' 出门 10 分钟，回来随机带回奖励或小麻烦。今日剩余 ' + advLeft + ' 次。</p>' +
+          '<button class="btn primary" data-soc-adv="start" data-friend="' + esc(id) + '">出发冒险 ›</button></div>'
+        : '<div class="advcard"><b>今日冒险次数已用完</b>' +
+          '<p>每天最多冒险 ' + quota.limit + ' 次，明天再来带 ' + esc(pname) + ' 出门吧。</p>' +
+          '<button class="btn" disabled>明天再来</button></div>';
     }else if(!adv.claimed){
       var left = (parseInt(adv.endsAt, 10) || 0) - Date.now();
       if(left <= 0){
@@ -3467,7 +3538,9 @@ img{-webkit-user-drag:none}
     }else{
       var r = adv.result || {};
       advHTML = '<div class="advcard"><b>上次冒险结果</b><p>' + esc(r.text || '已经结算过了') + '</p>' +
-        '<button class="btn" data-soc-adv="start" data-friend="' + esc(id) + '">再出去一次</button></div>';
+        (advLeft > 0
+          ? '<button class="btn" data-soc-adv="start" data-friend="' + esc(id) + '">再出去一次 · 剩 ' + advLeft + ' 次</button>'
+          : '<button class="btn" disabled>今日次数已用完</button>') + '</div>';
     }
     var html = '<div class="shead"><div><h2>' + esc(f.name) + ' 家</h2>' +
         '<p><span class="online-dot' + (f.online ? '' : ' off') + '"></span>' + (f.online ? '在线' : '离线') +
@@ -3482,7 +3555,7 @@ img{-webkit-user-drag:none}
         '<div><b>' + Math.round(pet.mood) + '</b><span>心情</span></div>' +
         '<div><b>' + Math.round(pet.health) + '</b><span>健康</span></div>' +
       '</div>' +
-      '<div class="sparkcard"><span class="flame">火</span><div><b>' + socialSparkLine(f) + '</b>' +
+      '<div class="sparkcard"><span class="flame">' + socIcon('spark') + '</span><div><b>' + socialSparkLine(f) + '</b>' +
         '<p>双方今天各抚摸对方宠物一次，就能续上火花。</p></div>' +
         '<span class="days">' + (f.sparkDays || 0) + '</span></div>' +
       '<button class="btn wide primary" data-chat="' + esc(id) + '" style="margin-top:12px">发消息' +
@@ -3624,7 +3697,16 @@ img{-webkit-user-drag:none}
     socialBusy = true;
     socialReq('/api/adventure/' + action, { id:socialState().id, token:socialState().token, target:fid }, function(err, d){
       socialBusy = false;
-      if(err || !d || !d.ok){ toast((err && err.message) || (d && d.error) || '操作失败'); return; }
+      if(err || !d || !d.ok){
+        if(d && d.adventureQuota){
+          socialState().advQuota = Object.assign({ limit:ADVENTURE_DAILY_LIMIT, used:0, left:ADVENTURE_DAILY_LIMIT }, d.adventureQuota);
+          save();
+          if(socialDetailId === fid) renderFriendSheet(fid);
+        }
+        toast((err && err.message) || (d && d.error) || '操作失败');
+        return;
+      }
+      if(d.adventureQuota) socialState().advQuota = Object.assign({ limit:ADVENTURE_DAILY_LIMIT, used:0, left:ADVENTURE_DAILY_LIMIT }, d.adventureQuota);
       var list = socialState().friends;
       for(var i=0;i<list.length;i++) if(list[i].id === fid) list[i] = d.friend;
       save();
@@ -3644,15 +3726,15 @@ img{-webkit-user-drag:none}
     socialDetailId = '';
     var s = socialState();
     openSheet(
-      '<div class="shead"><div><h2>添加好友</h2><p>用编号互加，就能互相串门</p></div>' +
+      '<div class="shead"><div><h2>添加好友</h2><p>输入编号发送申请，对方同意后成为好友</p></div>' +
       '<button class="x" data-close>✕</button></div>' +
       '<button class="codechip" data-soc-copy style="margin:0 auto 10px;display:flex;justify-content:center">' +
         esc(s.uid || '······') + '<span>我的编号 · 点击复制</span></button>' +
       '<p class="tiny" style="text-align:center;margin-bottom:12px">把上面的编号发给朋友，或者输入对方的编号</p>' +
       '<input class="nameinput" id="socCodeInput" maxlength="10" inputmode="numeric" placeholder="输入对方的编号" autocomplete="off" ' +
         'style="letter-spacing:.15em">' +
-      '<p class="namehint" style="text-align:center">添加后可以查看 TA 的宠物和在线状态</p>' +
-      '<button class="btn wide primary" data-soc-addsub>添加好友</button>'
+      '<p class="namehint" style="text-align:center">发送后对方会收到提醒，同意后就能互相串门</p>' +
+      '<button class="btn wide primary" data-soc-addsub>发送好友申请</button>'
     );
     setTimeout(function(){ var i = $('socCodeInput'); if(i) i.focus(); }, 260);
   }
@@ -3664,12 +3746,81 @@ img{-webkit-user-drag:none}
     socialBusy = true;
     socialReq('/api/friend/add', { id:socialState().id, token:socialState().token, uid:uid }, function(err, d){
       socialBusy = false;
-      if(err || !d || !d.ok){ toast((err && err.message) || (d && d.error) || '添加失败'); return; }
-      applySocialPayload(d);
+      if(err || !d || !d.ok){ toast((err && err.message) || (d && d.error) || '发送失败'); return; }
+      if(d.me) applySocialPayload(d);
       closeSheet();
-      toast('已添加好友' + (d.friend ? ' · ' + d.friend.name : ''));
+      if(d.friend) toast('已添加好友 · ' + d.friend.name);
+      else toast('好友申请已发送，等对方同意');
       if(tab === 'social') renderSocial();
       syncSocial(true);
+    });
+  }
+  function socialAccept(fid){
+    if(socialBusy) return;
+    socialBusy = true;
+    socialReq('/api/friend/accept', { id:socialState().id, token:socialState().token, from:fid }, function(err, d){
+      socialBusy = false;
+      if(err || !d || !d.ok){ toast((err && err.message) || (d && d.error) || '操作失败'); return; }
+      applySocialPayload(d);
+      toast('已通过 ' + (d.friend ? d.friend.name : '对方') + ' 的好友申请');
+      haptic(10);
+      if(tab === 'social') renderSocial();
+      syncSocial(true);
+    });
+  }
+  function socialDecline(fid){
+    if(socialBusy) return;
+    socialBusy = true;
+    socialReq('/api/friend/decline', { id:socialState().id, token:socialState().token, from:fid }, function(err, d){
+      socialBusy = false;
+      if(err || !d || !d.ok){ toast((err && err.message) || (d && d.error) || '操作失败'); return; }
+      applySocialPayload(d);
+      toast('已拒绝这条好友申请');
+      if(tab === 'social') renderSocial();
+    });
+  }
+  function openRenameSheet(){
+    var s = socialState();
+    if(!s.id || !s.token){ toast('登录后才能修改昵称'); return; }
+    openSheet(
+      '<div class="shead"><div><h2>修改昵称</h2><p>每次消耗 ' + RENAME_COST + ' 枚代币，好友会收到改名提醒</p></div>' +
+      '<button class="x" data-close>✕</button></div>' +
+      '<div class="namesheet">' +
+        '<input class="nameinput" id="renameInput" maxlength="12" autocomplete="off" ' +
+          'placeholder="1–12 个字，不能重复" value="' + esc(s.name || '') + '">' +
+        '<p class="namehint">当前余额 ' + fmt(state.coins) + ' 枚 · 下次登录请使用新昵称</p>' +
+        '<button class="btn primary wide" data-soc-renamesub>确认改名 · ' + RENAME_COST + ' 枚</button>' +
+      '</div>'
+    );
+    setTimeout(function(){
+      var el = $('renameInput');
+      if(!el) return;
+      try{ el.focus(); el.setSelectionRange(el.value.length, el.value.length); }catch(e){}
+    }, 160);
+  }
+  function socialRename(){
+    var s = socialState();
+    if(!s.id || !s.token){ toast('登录后才能修改昵称'); return; }
+    var inp = $('renameInput');
+    var name = String(inp ? inp.value : '').replace(/\s+/g, ' ').trim().slice(0, 12);
+    if(!name){ toast('请输入新的昵称'); return; }
+    if(name === s.name){ toast('新昵称和现在的一样'); return; }
+    if(state.coins < RENAME_COST){
+      haptic(4);
+      toast('还差 ' + (RENAME_COST - state.coins) + ' 枚代币');
+      return;
+    }
+    if(socialBusy) return;
+    socialBusy = true;
+    socialReq('/api/me/rename', { id:s.id, token:s.token, name:name }, function(err, d){
+      socialBusy = false;
+      if(err || !d || !d.ok){ toast((err && err.message) || (d && d.error) || '改名失败'); return; }
+      state.coins -= RENAME_COST;
+      applySocialPayload(d);
+      closeSheet();
+      toast('昵称已改为 ' + name);
+      haptic(10);
+      if(tab === 'me' || tab === 'social') render(tab);
     });
   }
   function socialCopy(){
@@ -4233,6 +4384,10 @@ img{-webkit-user-drag:none}
     if(t.closest('[data-soc-copy]')){ socialCopy(); return; }
     if(t.closest('[data-soc-add]')){ openAddFriendSheet(); return; }
     if(t.closest('[data-soc-addsub]')){ socialAddFriend(); return; }
+    if(t.closest('[data-soc-accept]')){ socialAccept(t.closest('[data-soc-accept]').getAttribute('data-soc-accept')); return; }
+    if(t.closest('[data-soc-decline]')){ socialDecline(t.closest('[data-soc-decline]').getAttribute('data-soc-decline')); return; }
+    if(t.closest('[data-soc-rename]')){ openRenameSheet(); return; }
+    if(t.closest('[data-soc-renamesub]')){ socialRename(); return; }
     if(t.closest('[data-soc-read]')){ socialReadAll(); return; }
     if(t.closest('[data-soc-retry]')){ syncSocial(true); return; }
     if(t.closest('[data-soc-logout]')){ logoutSocial(); return; }
@@ -4330,6 +4485,7 @@ img{-webkit-user-drag:none}
   document.addEventListener('keydown', function(e){
     if(e.key !== 'Enter' || !e.target) return;
     if(e.target.id === 'chatInput'){ e.preventDefault(); chatSend(); return; }
+    if(e.target.id === 'renameInput'){ e.preventDefault(); socialRename(); return; }
     if(e.target.id !== 'nameInput') return;
     e.preventDefault();
     var btn = document.querySelector('[data-namesave]');

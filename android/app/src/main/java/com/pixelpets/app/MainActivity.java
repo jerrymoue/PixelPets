@@ -12,6 +12,7 @@ import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
@@ -35,12 +36,22 @@ public class MainActivity extends Activity {
     private SensorManager sensorManager;
     private Sensor stepSensor;
     private volatile float latestTotal = -1f;
+    private long lastPersistAt = 0L;
 
     private final SensorEventListener stepListener = new SensorEventListener() {
         @Override
         public void onSensorChanged(SensorEvent event) {
             if (event.values != null && event.values.length > 0) {
                 latestTotal = event.values[0];
+                long now = SystemClock.elapsedRealtime();
+                if (now - lastPersistAt >= 5000L) {
+                    lastPersistAt = now;
+                    getSharedPreferences("pixelpets_steps", Context.MODE_PRIVATE).edit()
+                        .putFloat("lastTotal", latestTotal)
+                        .putLong("lastElapsed", now)
+                        .putLong("lastAt", System.currentTimeMillis())
+                        .apply();
+                }
             }
         }
 
@@ -86,6 +97,7 @@ public class MainActivity extends Activity {
         if (sensorManager != null) {
             stepSensor = sensorManager.getDefaultSensor(Sensor.TYPE_STEP_COUNTER);
         }
+        restoreLastTotal();
         askStepPermission();
     }
 
@@ -148,6 +160,21 @@ public class MainActivity extends Activity {
                 sensorManager.registerListener(stepListener, stepSensor, SensorManager.SENSOR_DELAY_NORMAL);
             }
         }
+    }
+
+    /**
+     * 刚启动时传感器还没有回调，先用上次保存的累计值，
+     * 避免页面先显示 0 步、等到走一步才跳回真实数字。
+     */
+    private void restoreLastTotal() {
+        if (latestTotal >= 0f) return;
+        SharedPreferences sp = getSharedPreferences("pixelpets_steps", Context.MODE_PRIVATE);
+        long savedElapsed = sp.getLong("lastElapsed", -1L);
+        if (savedElapsed < 0L) return;
+        if (SystemClock.elapsedRealtime() < savedElapsed) return;
+        String today = new SimpleDateFormat("yyyyMMdd", Locale.US).format(new Date());
+        if (!today.equals(sp.getString("day", ""))) return;
+        latestTotal = sp.getFloat("lastTotal", -1f);
     }
 
     /**

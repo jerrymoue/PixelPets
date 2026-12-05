@@ -1,4 +1,4 @@
-﻿﻿# 打包萌宠图鉴安卓 APK（不依赖 Gradle，直接用 aapt2 + d8 + apksigner）
+# 打包萌宠图鉴安卓 APK（不依赖 Gradle，直接用 aapt2 + d8 + apksigner）
 # 用法：powershell -NoProfile -ExecutionPolicy Bypass -File android\build.ps1
 
 $ErrorActionPreference = 'Stop'
@@ -93,7 +93,7 @@ New-Item -ItemType Directory -Force $gen | Out-Null
 $unsigned = Join-Path $build 'base.apk'
 Step 'aapt2 链接资源'
 & (Join-Path $bt 'aapt2.exe') link -o $unsigned -I $platform --manifest $manifest -A $assets `
-    --java $gen --min-sdk-version 21 --target-sdk-version 34 --version-code 12 --version-name 2.9 `
+    --java $gen --min-sdk-version 21 --target-sdk-version 34 --version-code 13 --version-name 3.0 `
     (Join-Path $build 'res.zip')
 if ($LASTEXITCODE -ne 0) { Fail 'aapt2 link 失败' }
 
@@ -143,7 +143,7 @@ if (!(Test-Path $ks)) {
 }
 
 Step 'apksigner 签名'
-$outApk = Join-Path $root 'PixelPets-v2.9.apk'
+$outApk = Join-Path $root 'PixelPets-v3.0.apk'
 if (Test-Path $outApk) { Remove-Item $outApk -Force }
 & (Join-Path $bt 'apksigner.bat') sign --ks $ks --ks-pass pass:android --key-pass pass:android `
     --min-sdk-version 21 --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true `

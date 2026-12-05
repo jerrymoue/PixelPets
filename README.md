@@ -3,7 +3,7 @@
 一款星露谷像素风格的电子宠物养成游戏：把每天的步数兑换成代币，用来孵化、喂养、陪伴你的宠物，看它从幼年一路长到成熟。
 
 - 在线试玩：<https://jerrymoue.github.io/PixelPets/>
-- 安卓安装包：[PixelPets-v2.9.apk](./PixelPets-v2.9.apk)
+- 安卓安装包：[PixelPets-v3.0.apk](./PixelPets-v3.0.apk)
 
 ![中华田园猫](assets/pets/tabby_adult.jpg)
 ![柯基](assets/pets/corgi_adult.jpg)
@@ -43,7 +43,7 @@ server/server.js           社交与账号服务端（Node.js，零依赖）
 android/                   Android 壳工程与打包脚本
   build.ps1                一键打包 APK
   app/src/main/            AndroidManifest、Java、图标等源码
-PixelPets-v2.9.apk         最新安卓安装包
+PixelPets-v3.0.apk         最新安卓安装包
 ```
 
 ## 安装教程
@@ -54,7 +54,7 @@ PixelPets-v2.9.apk         最新安卓安装包
 
 ### 方式二：安卓手机安装
 
-1. 手机浏览器打开 <https://jerrymoue.github.io/PixelPets/PixelPets-v2.9.apk>，或在仓库首页下载 `PixelPets-v2.9.apk`。
+1. 手机浏览器打开 <https://jerrymoue.github.io/PixelPets/PixelPets-v3.0.apk>，或在仓库首页下载 `PixelPets-v3.0.apk`。
 2. 系统提示时允许「安装未知来源应用」。
 3. 安装完成后打开即可，首次启动无需联网也能玩（社交功能需联网）。
 
@@ -99,4 +99,4 @@ powershell -NoProfile -ExecutionPolicy Bypass -File android\build.ps1
 
 ## 版本
 
-当前仓库对应 **v2.9**（versionCode 12）。
+当前仓库对应 **v3.0**（versionCode 13）。

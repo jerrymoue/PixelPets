@@ -16,7 +16,9 @@ const DATA_FILE = process.env.DATA_FILE || path.join(__dirname, 'data.json');
 const ONLINE_MS = 2 * 60 * 1000;          // 2 分钟内有心跳即视为在线
 const ADVENTURE_MS = parseInt(process.env.ADVENTURE_MS || String(10 * 60 * 1000), 10); // 默认 10 分钟
 const ACTION_LIMIT = 5;                   // 每日对每位好友的每种互动上限
+const ADVENTURE_DAILY_LIMIT = 3;          // 每日冒险次数上限
 const MAX_FRIENDS = 50;
+const MAX_FRIEND_REQS = 30;
 const MAX_NOTIFICATIONS = 40;
 
 /* ---------------- 存储 ---------------- */
@@ -231,6 +233,46 @@ function actionRemain(u, friendId) {
   };
 }
 
+/* ---------------- 冒险次数 ---------------- */
+function adventureQuota(u) {
+  const today = dayKey();
+  if (!u.advDay || u.advDay.day !== today) u.advDay = { day: today, count: 0 };
+  const used = Math.max(0, Math.min(ADVENTURE_DAILY_LIMIT, Math.round(Number(u.advDay.count) || 0)));
+  return { limit: ADVENTURE_DAILY_LIMIT, used: used, left: Math.max(0, ADVENTURE_DAILY_LIMIT - used) };
+}
+
+/* ---------------- 好友申请 ---------------- */
+function friendRequestsView(me) {
+  const out = [];
+  (me.friendReqs || []).forEach(function (r) {
+    const u = db.users[r.from];
+    if (!u || me.friends.indexOf(u.id) >= 0) return;
+    out.push({
+      id: u.id,
+      name: u.name,
+      uid: u.uid,
+      online: (Date.now() - (u.lastSeen || 0)) < ONLINE_MS,
+      pet: u.pet,
+      at: r.at || 0
+    });
+  });
+  return out.sort(function (a, b) { return b.at - a.at; }).slice(0, 20);
+}
+
+function becomeFriends(a, b) {
+  if (a.friends.indexOf(b.id) < 0 && a.friends.length >= MAX_FRIENDS) {
+    return { ok: false, error: '好友数量已达上限' };
+  }
+  if (b.friends.indexOf(a.id) < 0 && b.friends.length >= MAX_FRIENDS) {
+    return { ok: false, error: '对方的好友数量已达上限' };
+  }
+  if (a.friends.indexOf(b.id) < 0) a.friends.push(b.id);
+  if (b.friends.indexOf(a.id) < 0) b.friends.push(a.id);
+  a.friendReqs = (a.friendReqs || []).filter(function (r) { return r.from !== b.id; });
+  b.friendReqs = (b.friendReqs || []).filter(function (r) { return r.from !== a.id; });
+  return { ok: true };
+}
+
 /* ---------------- 用户 ---------------- */
 function createUser(name, pet, password, phone) {
   const id = nextId('u');
@@ -247,10 +289,12 @@ function createUser(name, pet, password, phone) {
     lastSeen: Date.now(),
     createdAt: Date.now(),
     friends: [],
+    friendReqs: [],
     petBy: {},
     actions: {},
     notifications: [],
     adventures: {},
+    advDay: { day: dayKey(), count: 0 },
     chatRead: {},
     pending: { hunger: 0, mood: 0, health: 0 }
   };
@@ -295,6 +339,10 @@ function apiLogin(body) {
 
 function ensureUser(u) {
   u.friends = Array.isArray(u.friends) ? u.friends : [];
+  u.friendReqs = Array.isArray(u.friendReqs)
+    ? u.friendReqs.filter(function (r) { return r && typeof r.from === 'string'; })
+    : [];
+  u.advDay = (u.advDay && typeof u.advDay === 'object') ? u.advDay : { day: '', count: 0 };
   u.petBy = u.petBy || {};
   u.actions = u.actions || {};
   u.notifications = Array.isArray(u.notifications) ? u.notifications : [];
@@ -378,6 +426,8 @@ function syncPayload(me, mergedPet) {
     token: me.token,
     pet: mergedPet || me.pet,
     friends: friends,
+    friendReqs: friendRequestsView(me),
+    adventureQuota: adventureQuota(me),
     notifications: notificationView(me),
     unread: unread
   };
@@ -417,21 +467,91 @@ function apiAddFriend(me, body) {
   if (!target) return { ok: false, error: '没有找到这个编号' };
   if (target.id === me.id) return { ok: false, error: '不能添加自己' };
   if (me.friends.indexOf(target.id) >= 0) return { ok: false, error: '你们已经是好友了' };
-  if (me.friends.length >= MAX_FRIENDS) return { ok: false, error: '好友数量已达上限' };
+  ensureUser(target);
 
-  const t = db.users[target.id];
-  ensureUser(t);
-  me.friends.push(t.id);
-  if (t.friends.indexOf(me.id) < 0) t.friends.push(me.id);
+  const inbound = (me.friendReqs || []).some(function (r) { return r.from === target.id; });
+  if (inbound) {
+    // 双方都发过申请，直接互相通过
+    const res = becomeFriends(me, target);
+    if (!res.ok) return res;
+    addNotif(target.id, {
+      type: 'friend', from: me.id, fromName: me.name,
+      text: me.name + ' 通过了你的好友申请，你们成为好友了'
+    });
+    save();
+    const payload = syncPayload(me, me.pet);
+    payload.friend = friendView(me, target);
+    return payload;
+  }
 
-  addNotif(t.id, {
+  if ((target.friendReqs || []).some(function (r) { return r.from === me.id; })) {
+    return { ok: false, error: '已经发送过好友申请，等对方同意吧' };
+  }
+  if ((target.friendReqs || []).length >= MAX_FRIEND_REQS) {
+    return { ok: false, error: '对方的好友申请太多了，稍后再试' };
+  }
+
+  target.friendReqs.push({ from: me.id, at: Date.now() });
+  addNotif(target.id, {
     type: 'friend', from: me.id, fromName: me.name,
-    text: me.name + ' 加你为好友，快去串门吧'
+    text: me.name + ' 想加你为好友，去社交页确认'
+  });
+  save();
+  return { ok: true, pending: true, request: { name: target.name, uid: target.uid } };
+}
+
+function apiFriendAccept(me, body) {
+  ensureUser(me);
+  const from = db.users[String(body.from || body.target || '')];
+  if (!from) return { ok: false, error: '这条好友申请已失效' };
+  if (me.friends.indexOf(from.id) >= 0) {
+    me.friendReqs = (me.friendReqs || []).filter(function (r) { return r.from !== from.id; });
+    save();
+    return { ok: false, error: '你们已经是好友了' };
+  }
+  const hasReq = (me.friendReqs || []).some(function (r) { return r.from === from.id; });
+  if (!hasReq) return { ok: false, error: '没有找到这条好友申请' };
+  ensureUser(from);
+  const res = becomeFriends(me, from);
+  if (!res.ok) return res;
+  addNotif(from.id, {
+    type: 'friend', from: me.id, fromName: me.name,
+    text: me.name + ' 同意了你的好友申请，你们成为好友了'
   });
   save();
   const payload = syncPayload(me, me.pet);
-  payload.friend = friendView(me, t);
+  payload.friend = friendView(me, from);
   return payload;
+}
+
+function apiFriendDecline(me, body) {
+  ensureUser(me);
+  const id = String(body.from || body.target || '');
+  me.friendReqs = (me.friendReqs || []).filter(function (r) { return r.from !== id; });
+  save();
+  return syncPayload(me, me.pet);
+}
+
+function apiRename(me, body) {
+  ensureUser(me);
+  const name = cleanName(body.name, '');
+  if (!name) return { ok: false, error: '请输入新的名字' };
+  if (name === me.name) return { ok: false, error: '新名字和现在的一样' };
+  const other = findByName(name);
+  if (other && other.id !== me.id) return { ok: false, error: '这个名字已经有人用了，换一个吧', nameTaken: true };
+
+  const oldName = me.name || '好友';
+  me.name = name;
+  me.friends.forEach(function (id) {
+    const f = db.users[id];
+    if (!f) return;
+    addNotif(f.id, {
+      type: 'rename', from: me.id, fromName: name,
+      text: oldName + ' 改名为 ' + name
+    });
+  });
+  save();
+  return syncPayload(me, me.pet);
 }
 
 function apiRemoveFriend(me, body) {
@@ -507,6 +627,10 @@ function apiAdventureStart(me, body) {
     return { ok: false, error: '对方还不是你的好友' };
   }
   ensureUser(target);
+  const quota = adventureQuota(me);
+  if (quota.left <= 0) {
+    return { ok: false, error: '今天的冒险次数用完了，明天再来吧', adventureQuota: quota };
+  }
   const old = me.adventures[target.id];
   if (old && !old.claimed) {
     return { ok: false, error: '你们已经在外玩耍啦' };
@@ -518,12 +642,13 @@ function apiAdventureStart(me, body) {
     claimed: false,
     result: null
   };
+  me.advDay.count = quota.used + 1;
   addNotif(target.id, {
     type: 'adventure', from: me.id, fromName: me.name,
     text: me.name + ' 带着 ' + petNick(target) + ' 出去玩耍了'
   });
   save();
-  return { ok: true, friend: friendView(me, target) };
+  return { ok: true, friend: friendView(me, target), adventureQuota: adventureQuota(me) };
 }
 
 const ADVENTURE_ITEMS = ['jerky', 'fish', 'bread', 'ball', 'yarn', 'wipe'];
@@ -572,7 +697,7 @@ function apiAdventureClaim(me, body) {
     text: me.name + ' 和 ' + petNick(target) + ' 冒险归来：' + result.text
   });
   save();
-  return { ok: true, result: result, friend: friendView(me, target) };
+  return { ok: true, result: result, friend: friendView(me, target), adventureQuota: adventureQuota(me) };
 }
 
 function apiRead(me, body) {
@@ -692,6 +817,9 @@ const server = http.createServer(function (req, res) {
         ensureUser(me);
         if (url === '/api/friend/add') out = apiAddFriend(me, body);
         else if (url === '/api/friend/remove') out = apiRemoveFriend(me, body);
+        else if (url === '/api/friend/accept') out = apiFriendAccept(me, body);
+        else if (url === '/api/friend/decline') out = apiFriendDecline(me, body);
+        else if (url === '/api/me/rename') out = apiRename(me, body);
         else if (url === '/api/interact') out = apiInteract(me, body);
         else if (url === '/api/adventure/start') out = apiAdventureStart(me, body);
         else if (url === '/api/adventure/claim') out = apiAdventureClaim(me, body);
